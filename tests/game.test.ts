@@ -305,7 +305,7 @@ test('連続建設の設定を保存し、初期状態は単発にする', () =>
   assert.equal(decode(JSON.stringify(g)).continuous, true)
 })
 
-// 通常の所持金で5ゲーム秒おきに投資し、資金の追加や時間の巻き戻しをしない。
+// 通常の所持金で5ステップおきに投資し、資金の追加や時間の巻き戻しをしない。
 test('新規ゲームから100種の出荷、完済、完済後の経営に到達できる', async () => {
   const { capacity, improveFilter } = await import('../src/game.ts')
   const g = start()

@@ -1,3 +1,4 @@
+import { laboratory, validLab } from './research.ts'
 import { MAN } from './money.ts'
 import {
   start,
@@ -5,6 +6,8 @@ import {
   DEBT,
   PERIOD,
   DAY,
+  elapsed,
+  growth,
   dayLedger,
   contracts,
   batchCount,
@@ -13,6 +16,7 @@ import {
 } from './game.ts'
 import { species } from './species.ts'
 
+const fastest = species.reduce((a, b) => (a.seconds <= b.seconds ? a : b)).id
 const key = 'ebi-dc-v1',
   backup = key + '-backup'
 type StorageAPI = Pick<Storage, 'getItem' | 'setItem'>
@@ -54,6 +58,7 @@ function migrateBatches(g: Game) {
     slip.cost = 0
     slip.count = slip.rows.reduce((n, r) => n + r.count, 0)
   }
+  g.lab = laboratory()
   g.day = dayLedger()
   g.day.carried = g.today
   g.prepaidCare = 0
@@ -112,7 +117,8 @@ export function decode(data: string | null): Game | null {
     )
       return null
     if (d.plan === 'rush' ? !validID(d.target) || d.goal === 0 : d.target !== -1) return null
-    if (g.clearedAt !== null && (!count(g.clearedAt) || g.clearedAt > g.time || g.debt !== 0)) return null
+    if (g.clearedAt !== null && (!count(g.clearedAt) || g.clearedAt > elapsed(g.time) || g.debt !== 0))
+      return null
     if (
       g.actions !== null &&
       (!Array.isArray(g.actions) ||
@@ -203,9 +209,10 @@ export function decode(data: string | null): Game | null {
     )
       return null
     if (receipt) {
+      if (!count(receipt.cost) || receipt.cost > receipt.value) return null
       if (!Array.isArray(receipt.rows) || !receipt.rows.every((r) => validSale(r) && r.time === receipt.time))
         return null
-      for (const key of ['value', 'count', 'gold'] as const)
+      for (const key of ['value', 'count', 'gold', 'cost'] as const)
         if (receipt.rows.reduce((n, r) => n + r[key], 0) !== receipt[key]) return null
     }
     if (g.guide.paid && (!receipt || g.guide.show)) return null
@@ -222,8 +229,11 @@ export function decode(data: string | null): Game | null {
       )
         return null
     }
-    // 最速でも1秒に1水槽分未満。異常な周回数のセーブは除く。
-    if (batchCount(g.waiting) > g.tanks.length * PERIOD) return null
+    // 1便までの最大数。生育研究Lv.6、強化済みメダカ、ブースト同時使用時は1ステップに1基分を超える。
+    if (!validLab(g)) return null
+    const peak = growth({ id: 0, species: fastest, progress: 0, level: 5, food: 100, water: 100 }, 1, g) * 3
+    const maxLots = Math.ceil(peak * (PERIOD - 1))
+    if (batchCount(g.waiting) > g.tanks.length * maxLots) return null
     if (g.priority !== -1 && !g.tanks.some((t) => t.id === g.priority)) return null
     if (
       !g.tanks.every(

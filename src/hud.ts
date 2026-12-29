@@ -1,3 +1,4 @@
+import { balance, points, canStudy } from './research.ts'
 import { isQuiet } from './audio.ts'
 import { orderGoal, delivered } from './orders.ts'
 import { updateGuide, buildEffect, heatFix } from './guide.ts'
@@ -9,7 +10,9 @@ import {
   type Game,
   contracts,
   dayNumber,
-  DAY,
+  cadence,
+  secondsLeft,
+  durationFor,
   harvests,
   summary,
   quest,
@@ -50,7 +53,7 @@ export function layout() {
  <div class="resources panel">
  <button data-action="stats" class="money">${icon('coin')}<span>所持金 <small id="rate"></small><b id="money"></b></span></button>
  <button data-action="heat" class="watts">${icon('heat')}<span>排熱 <small>使用/発生</small><b id="heat"></b></span></button>
- <button data-action="debt" class="debt">${icon('debt')}<span>借金残高<b id="debt"></b></span></button>
+ <button data-action="debt" class="debt">${icon('debt')}<span><span id="debtLabel">借金残高</span><b id="debt"></b></span></button>
  </div>
  <div class="options">
  ${action('share', 'シェア', '<span class="xlogo">𝕏</span><span>シェア</span>', 'xshare panel')}
@@ -63,6 +66,7 @@ export function layout() {
  <span id="goal"></span><span class="track"><i id="quest-bar"></i></span>
  </button>
  <button class="panel" data-action="orders" id="order" aria-label="宇宙からの注文" hidden></button>
+ <button id="labButton" aria-label="自動化ラボ" class="storyLink" data-action="lab" hidden>${icon('robot')}<span id="labName"></span></button>
  <button class="storyLink" id="storyLink" data-action="story">${icon('book')} はじまりの物語　›</button>
  <div class="camera panel">
  ${symbol('plus', '拡大')}${symbol('minus', '縮小')}${symbol('rotate', '視点を回転')}${symbol('center', '中央に戻す')}
@@ -86,10 +90,27 @@ export function layout() {
  <dialog id="dialog" class="panel" aria-labelledby="heading"></dialog>
  `
 }
+export function updateCountdown(g: Game, sub: number) {
+  const left = secondsLeft(g, sub)
+  const value = g.day.closed
+    ? '終了'
+    : left >= 60
+      ? Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0')
+      : left + '秒'
+  if ($('remaining').textContent !== value) $('remaining').textContent = value
+}
 export function updateHUD(g: Game, world: World) {
   const h = summary(g),
     q = quest(g)
   updateGuide(g, world)
+  const lab = $('labButton')
+  lab.hidden = g.guide.show || points(g) < 1
+  if (!lab.hidden) {
+    $('storyLink').hidden = true
+    $('labName').textContent =
+      (!g.lab.feed && !g.lab.clean ? 'お世話を自動化' : '自動化ラボ') + '　' + number(balance(g)) + 'pt'
+    lab.classList.toggle('available', canStudy(g))
+  }
   const order = $('order')
   const { id, count } = g.order
   order.hidden = g.guide.show || (!g.guide.paid && harvests(g) < 4)
@@ -115,12 +136,17 @@ export function updateHUD(g: Game, world: World) {
   const wins = readyQuests(g)
   $('money').textContent = compactYen(g.money) + '円'
   $('money').title = yen(g.money)
-  $('rate').textContent = g.day.closed ? '決算待ち' : '+' + compactYen(h.net) + '/秒'
+  $('rate').textContent = g.day.closed
+    ? '決算待ち'
+    : '+' + compactYen(h.net) + (cadence(g) === 1 ? '/秒' : '/3秒')
   $('heat').innerHTML = `<em>${short(h.used)}</em><small> / </small>${short(h.heat)}<small> kW</small>`
   $('heat').classList.toggle('warning', h.free < 0)
+  const canFinish = g.debt > 0 && g.money >= g.debt
+  $('debtLabel').textContent = canFinish ? '完済できる！' : '借金残高'
+  $('debtLabel').classList.toggle('mint', canFinish)
   $('debt').textContent = g.debt ? compactYen(g.debt) + '円' : '完済！'
   $('day').textContent = 'DAY ' + String(dayNumber(g)).padStart(2, '0')
-  $('remaining').textContent = g.day.closed ? '終了' : DAY - (g.time % DAY) + '秒'
+  updateCountdown(g, 0)
   $('settlement').hidden = !g.day.closed
   $('clock').classList.toggle('ended', g.day.closed)
   $('clock').querySelector<HTMLElement>('.speeds')!.hidden = g.day.closed
@@ -134,7 +160,7 @@ export function updateHUD(g: Game, world: World) {
       (d.delivered >= d.goal ? '達成！' : quantity(d.delivered) + ' / ' + quantity(d.goal))
   }
   $('clock').title = contracts[d.plan].name
-  $('money').title = yen(g.money) + ' ・ 電気代を引いたサーバー収入 +' + yen(h.net) + '/秒'
+  $('money').title = yen(g.money) + ' ・ 電気代を引いたサーバー収入 +' + yen(h.net) + '/' + cadence(g) + '秒'
   $('goal').textContent = q.ready
     ? wins.length > 1
       ? wins.length + '件の報酬を受け取る'
@@ -148,7 +174,7 @@ export function updateHUD(g: Game, world: World) {
   $('mission').classList.toggle('ready', q.ready)
   $('mission').setAttribute('aria-label', q.ready ? '報酬を受け取る' : q.name)
   $('quest-bar').style.width = (100 * q.current) / q.goal + '%'
-  const charge = g.boost ? g.boost + '秒' : Math.floor(g.charge) + '%'
+  const charge = g.boost ? durationFor(g, g.boost) + '秒' : Math.floor(g.charge) + '%'
   $('charge').textContent = charge
   $('boost').classList.toggle('charged', g.charge >= 100 || g.boost > 0)
   $('gauge').style.width = (g.boost ? (g.boost / 15) * 100 : g.charge) + '%'

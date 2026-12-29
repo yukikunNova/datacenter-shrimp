@@ -1,3 +1,4 @@
+import { names, type Research } from './research.ts'
 import { refreshPublic, register, unpublish } from './online.ts'
 import { loadScores, validName } from './records.ts'
 import { proofOf } from './race.ts'
@@ -10,8 +11,13 @@ import { orderReward, delivered } from './orders.ts'
 import './style.css'
 import './panels.css'
 import './guide.css'
+import './lab.css'
 import {
   start,
+  cadence,
+  durationFor,
+  switchTargets,
+  type Care,
   harvestIncome,
   dayNumber,
   contracts,
@@ -30,7 +36,7 @@ import {
 } from './game.ts'
 import { species, quantity } from './species.ts'
 import { session, decode } from './save.ts'
-import { layout, updateHUD, action, $, yen } from './hud.ts'
+import { layout, updateHUD, updateCountdown, action, $, yen } from './hud.ts'
 import { World } from './world.ts'
 import { view } from './views.ts'
 import { icon } from './icons.ts'
@@ -280,7 +286,9 @@ function place(kind: Kind, id: number) {
     kind === 'rack'
       ? '電気代引き後 +' +
           yen(income(g, { id, level: 1 }) * (g.boost ? 2 : 1) - 100000) +
-          '/秒　排熱 +' +
+          '/' +
+          cadence(g) +
+          '秒　排熱 +' +
           contracts[g.day.plan].heat +
           ' kW'
       : summary(g).free < 0
@@ -646,9 +654,22 @@ function act(key: string) {
       }
       break
     }
+    case 'study':
+      if (command(g, key)) {
+        refresh(
+          a === 'starter'
+            ? '全水槽で自動給餌と自動ろ過を開始しました！'
+            : names[a as Research] + 'を強化しました！',
+        )
+        beep('build')
+      }
+      break
+    case 'robot':
+      if (command(g, key)) refresh()
+      break
     case 'feeder':
       command(g, key)
-      refresh(g.feeder ? '満腹度が35%になったら自動で給餌します' : '自動給餌を止めました')
+      refresh(g.feeder ? '自動給餌を始めました' : '自動給餌を止めました')
       break
     case 'improve':
       if (command(g, key)) refresh('全水槽の循環ろ過を強化しました')
@@ -663,13 +684,24 @@ function act(key: string) {
         celebrate()
         close()
         beep('build')
-        message('熱ブースト！ 15秒間、成長3倍・利用料2倍')
+        message('熱ブースト！ ' + durationFor(g, 15) + '秒間、成長3倍・利用料2倍')
       } else show('heat')
       break
     case 'filter':
       show('book:' + a + ':' + b, 'replace')
       $('body').scrollTop = 0
       break
+    case 'changeGroup': {
+      const group = switchTargets(g, n)
+      if (group.length < 2) break
+      close()
+      goTo('tank', group[0].id)
+      for (const t of group) {
+        if (command(g, 'change:' + n + ':' + t.id)) world.effect('tank', t.id, 'clean')
+      }
+      message(group.length + '基で' + species[n].name + 'を飼育開始！')
+      break
+    }
     case 'change':
       if (command(g, key)) {
         close()
@@ -754,12 +786,16 @@ dialog.addEventListener('change', (e) => {
   if ((e.target as HTMLInputElement).dataset.volume === 'effectsVolume') beep()
 })
 controls(world, select, act)
+function autoEffect(id: number, kind: Care) {
+  if (!reduce.matches && world.targets.some((t) => t.id === id && t.kind === 'tank'))
+    world.effect('tank', id, kind, true)
+}
 function frame(at: number) {
   const dt = Math.max(0, Math.min(1, (at - last) / 1000))
   last = at
   if (!document.hidden && !dialog.open && !g.day.closed && (!g.paused || world.express)) {
     now += dt * (reduce.matches ? 0.3 : 1)
-    sub += dt * (world.express ? 5 : g.speed)
+    sub += (dt * (world.express ? 5 : g.speed)) / cadence(g)
     const seconds = Math.floor(sub)
     if (seconds > 0) {
       sub -= seconds
@@ -769,8 +805,8 @@ function frame(at: number) {
         awaiting = nextStep(g) === 'ship',
         wasDelivered = delivered(g)
       if (world.express) {
-        for (let i = 0; i < seconds && !g.guide.receipt; i++) tick(g)
-      } else tick(g, seconds)
+        for (let i = 0; i < seconds && !g.guide.receipt; i++) tick(g, 1, autoEffect)
+      } else tick(g, seconds, autoEffect)
       if (awaiting && g.guide.receipt) {
         world.express = false
         persist()
@@ -808,6 +844,7 @@ function frame(at: number) {
       } else if (g.time % 5 < seconds) persist()
     }
   }
+  if (!dialog.open) updateCountdown(g, sub)
   if (dirty || (!dialog.open && at - frameAt > 1000 / (reduce.matches ? 12 : 30))) {
     world.draw(now, sub)
     dirty = false

@@ -1,3 +1,4 @@
+import { robotSprite } from './icons.ts'
 import { Art, ink, round, light, dark, surface } from './art.ts'
 import {
   baseTile,
@@ -30,7 +31,7 @@ import {
 } from './projection.ts'
 import { cargo as cargoSpecies, allocate, PERIOD, type Kind, type Game, type Care } from './game.ts'
 
-type Event = { kind: Kind; id: number; type: Care | 'build'; start: number }
+type Event = { kind: Kind; id: number; type: Care | 'build'; start: number; auto: boolean }
 export class World {
   canvas: HTMLCanvasElement
   a: Art
@@ -106,8 +107,8 @@ export class World {
       this.mode,
     )
   }
-  effect(kind: Kind, id: number, type: Event['type']) {
-    this.events.push({ id, kind, type, start: this.time })
+  effect(kind: Kind, id: number, type: Event['type'], auto = false) {
+    this.events.push({ id, kind, type, start: this.time, auto })
   }
   draw(time: number, sub = 0) {
     this.time = time
@@ -350,6 +351,15 @@ export class World {
         for (const e of this.events)
           if (e.kind === kind && e.id === id) {
             const dt = time - e.start
+            if (e.auto) {
+              const lift = round(15 * (dt - 1) ** 2 + Math.sin(dt * 5) * 2)
+              const cx = x + round(Math.sin(dt * 3 + id) * 10)
+              const cy = y - 98 - lift
+              a.c.globalAlpha = Math.max(0, Math.min(1, dt * 5, (2 - dt) * 3))
+              a.glow(cx, cy + 15, 21, e.type === 'feed' ? '#ffc44a' : '#7becff', 0.6)
+              a.image(robotSprite(), cx - 12, cy)
+              a.rect(cx - 3, cy + 23, 6, 2, Math.sin(dt * 21) > 0 ? '#dbfffa' : '#67f1ff')
+            }
             for (let i = 0; i < 16; i++) {
               const u = Math.cos(i * 224 + dt) * 20
               const f = (i * 0.17 + dt) % 1

@@ -1,3 +1,4 @@
+import { laboratory, prices, feedAt, cleanAt, speedBonus } from './research.ts'
 import { MAN, OKU } from './money.ts'
 import { species } from './species.ts'
 
@@ -9,6 +10,13 @@ export type Sale = { cost: number; id: number; count: number; gold: number; valu
 export const DEBT = 300 * OKU
 export const PERIOD = 8
 export const DAY = 60
+// 開業日は1秒、翌日から3秒ごとに収支・生育を更新。タイムは標準速度換算。
+export const cadence = (g: Game) => (g.time < DAY ? 1 : 3)
+export const elapsed = (ticks: number) => (ticks <= DAY ? ticks : DAY + (ticks - DAY) * 3)
+export const toTicks = (seconds: number) => (seconds <= DAY ? seconds : DAY + (seconds - DAY) / 3)
+export const durationFor = (g: Game, ticks: number) => elapsed(g.time + ticks) - elapsed(g.time)
+export const secondsLeft = (g: Game, sub = 0) =>
+  g.day.closed ? 0 : Math.ceil((DAY - (g.time % DAY) - sub) * cadence(g))
 export const contracts = {
   opening: { name: '開業プラン', rate: 12, heat: 10, stock: 75 },
   cloud: { name: 'クラウド優先', rate: 18, heat: 6, stock: 75 },
@@ -42,6 +50,7 @@ export function netProfit(day: ReturnType<typeof dayLedger>) {
 export function start() {
   return {
     version: 3,
+    lab: laboratory(),
     time: 0,
     money: 12000 * MAN,
     debt: DEBT,
@@ -146,6 +155,16 @@ export function upgrade(g: Game, kind: Kind, id: number) {
   target.level++
   return true
 }
+// 図鑑の一括操作でも、検算に残すのは個々の水槽の切り替え。
+export function switchTargets(g: Game, id: number) {
+  if (!g.lab.feed || !g.lab.clean || !species[id] || id >= unlocked(g)) return []
+  return g.tanks
+    .filter(
+      (t) => t.species !== id && t.species !== g.order.id && (g.day.closed || t.species !== g.day.target),
+    )
+    .sort((a, b) => a.progress - b.progress || a.id - b.id)
+    .slice(0, 3)
+}
 export function switchSpecies(g: Game, id: number, breed: number) {
   const t = g.tanks.find((i) => i.id === id)
   if (!t || !species[breed] || breed >= unlocked(g) || breed === t.species) return false
@@ -165,7 +184,7 @@ export function repay(g: Game, amount: number) {
   if (!Number.isInteger(pay) || pay <= 0 || pay > g.money) return false
   g.money -= pay
   g.debt -= pay
-  if (g.debt === 0 && g.clearedAt === null) g.clearedAt = g.time
+  if (g.debt === 0 && g.clearedAt === null) g.clearedAt = elapsed(g.time)
   return true
 }
 // book、waiting、注文明細は匹数。図鑑の解放とミッションは収穫した水槽の数で進む。
@@ -247,7 +266,7 @@ function needed(t: Tank, action: Care) {
 }
 export function careQuote(g: Game, action: Care, id?: number) {
   const units = g.tanks.filter((t) => (id === undefined || t.id === id) && needed(t, action))
-  return { units, cost: units.length * (action === 'feed' ? 120 : 180) * MAN }
+  return { units, cost: units.length * prices(g)[action] }
 }
 function feed(t: Tank) {
   t.water = Math.max(20, t.water - 3 - t.food * 0.09)
@@ -277,9 +296,12 @@ export function improveFilter(g: Game) {
 export function condition(t: Tank) {
   return (0.64 + 0.006 * t.food) * (0.56 + 0.0044 * t.water)
 }
-export function growth(t: Tank, supply: number) {
+export function growth(t: Tank, supply: number, g?: Game) {
   if (t.food <= 0 || t.water < 30) return 0
-  return (condition(t) * (0.15 + 0.85 * supply) * (1 + 0.55 * (t.level - 1))) / species[t.species].seconds
+  return (
+    (speedBonus(g?.lab.growth ?? 0) * condition(t) * (0.15 + 0.85 * supply) * (1 + 0.55 * (t.level - 1))) /
+    species[t.species].seconds
+  )
 }
 export function burst(g: Game) {
   if (g.charge < 100 || g.boost > 0) return false
@@ -358,13 +380,15 @@ function ship(g: Game) {
       24,
     )
 }
-// 一秒単位。描画のフレームレート・倍速・保存のタイミングに依存させない。
-export function tick(g: Game, seconds = 1) {
-  if (g.day.closed || !Number.isSafeInteger(seconds) || seconds <= 0) return
-  seconds = Math.min(seconds, DAY - (g.time % DAY))
+// 営業1日を60回に分けて更新。描画・倍速・保存タイミングに左右されない。
+export function tick(g: Game, steps = 1, onCare?: (id: number, kind: Care) => void) {
+  if (g.day.closed || !Number.isSafeInteger(steps) || steps <= 0) return
+  steps = Math.min(steps, DAY - (g.time % DAY))
   const totals = summary(g),
-    delivery = allocate(g, totals)
-  for (let i = 0; i < seconds; i++) {
+    delivery = allocate(g, totals),
+    cost = prices(g)
+  for (let i = 0; i < steps; i++) {
+    if (g.lab.autoBoost && g.charge >= 100 && !g.boost) burst(g)
     g.time++
     const fee = totals.levels * income(g, { id: 0, level: 1 }) * (g.boost ? 2 : 1)
     g.day.fees += fee
@@ -375,14 +399,25 @@ export function tick(g: Game, seconds = 1) {
       t.food = Math.max(0, t.food - 1)
       const waste = (t.food > 0 ? 0.5 : 0.27) + 0.08 * (t.level - 1)
       t.water = Math.max(20, Math.min(100, t.water + 0.18 + (g.filter - 1) * 0.54 - waste))
-      if (g.feeder && t.food <= 35 && g.money >= 120 * MAN) {
-        g.money -= 120 * MAN
-        g.careCost += 120 * MAN
-        g.day.care += 120 * MAN
+      if (g.feeder && t.food <= feedAt(g) && g.money >= cost.feed) {
+        g.money -= cost.feed
+        g.careCost += cost.feed
+        g.day.care += cost.feed
+        g.lab.fed++
+        onCare?.(t.id, 'feed')
         g.guide.fed = true
         feed(t)
       }
-      t.progress += growth(t, delivery[k]) * (g.boost ? 3 : 1)
+      if (g.lab.autoClean && t.water <= cleanAt(g) && g.money >= cost.clean) {
+        g.money -= cost.clean
+        g.careCost += cost.clean
+        g.day.care += cost.clean
+        g.lab.cleaned++
+        onCare?.(t.id, 'clean')
+        g.guide.cleaned = true
+        t.water = 100
+      }
+      t.progress += growth(t, delivery[k], g) * (g.boost ? 3 : 1)
       if (t.progress >= 1) {
         const count = Math.floor(t.progress)
         g.waiting[t.species] += count * species[t.species].batchSize
@@ -400,7 +435,11 @@ export function tick(g: Game, seconds = 1) {
       g.today = 0
     }
     if (g.boost) g.boost--
-    else g.charge = Math.min(100, g.charge + 1 + Math.min(4, Math.max(0, totals.free) / 10))
+    else
+      g.charge = Math.min(
+        100,
+        g.charge + 1 + Math.max(0, g.lab.boost - 1) * 0.5 + Math.min(4, Math.max(0, totals.free) / 10),
+      )
   }
 }
 export function quest(g: Game, stage = g.stage) {

@@ -1,4 +1,4 @@
-import { Art, surface, ink } from './art.ts'
+import { Art, surface, ink, stamp } from './art.ts'
 import { creature } from './creatures.ts'
 
 const yellow = '#ffd04a',
@@ -130,6 +130,22 @@ function draw(a: Art, name: string) {
     r(3, 10, 19, 1, '#b93949')
     r(10, 6, 4, 16, yellow)
     p([11, 6, 7, 2, 4, 3, 6, 5, 11, 6, 15, 1, 18, 2, 17, 5, 11, 6], yellow, 2)
+  } else if (name === 'robot') {
+    r(11, 2, 2, 6, silver)
+    r(10, 0, 4, 4, '#ff925c')
+    r(11, 0, 2, 2, w)
+    r(0, 11, 24, 6, '#768bba')
+    r(4, 6, 16, 15, '#879de1')
+    r(2, 8, 20, 11, '#cce8ff')
+    r(5, 6, 14, 2, w)
+    r(2, 8, 2, 7, w)
+    r(5, 10, 14, 7, ink)
+    r(7, 11, 2, 4, mint)
+    r(15, 11, 2, 4, mint)
+    r(11, 14, 2, 1, '#84a4c2')
+    r(6, 19, 12, 2, '#70cedd')
+    r(5, 22, 4, 2, '#98b7f6')
+    r(15, 22, 4, 2, '#98b7f6')
   } else if (name === 'settings') {
     for (let i = 0; i < 8; i++) r(10 + Math.cos(i * 0.785) * 8, 10 + Math.sin(i * 0.785) * 8, 5, 5, silver)
     a.oval(12, 12, 8, 8, silver)
@@ -176,6 +192,7 @@ function draw(a: Art, name: string) {
     r(19, 9, 2, 2, w)
   }
 }
+export const robotSprite = () => stamp('careRobot', 24, 24, (a) => draw(a, 'robot'))
 const images = new Map<string, string>()
 export function url(name: string) {
   if (!images.has(name)) {

@@ -3,6 +3,8 @@ import {
   type Kind,
   nextStep,
   PERIOD,
+  cadence,
+  durationFor,
   income,
   summary,
   growth,
@@ -39,7 +41,7 @@ export function buildEffect(g: Game, kind: Kind) {
   const { heat: total, used, free: available } = summary(g)
   if (kind === 'rack')
     return (
-      '毎秒+' +
+      (cadence(g) === 1 ? '毎秒+' : '3秒ごと+') +
       yen(income(g, { id: 0, level: 1 }) * (g.boost ? 2 : 1) - 100000) +
       '　発生 ' +
       total +
@@ -83,14 +85,15 @@ export function careHint(g: Game) {
 function truckInfo(g: Game) {
   const waiting = g.waiting.reduce((total, n) => total + n, 0)
   const left = PERIOD - (g.time % PERIOD)
-  if (waiting) return quantity(waiting) + 'が集荷待ち。あと' + left + '秒でトラックに積み込みます。'
+  if (waiting)
+    return quantity(waiting) + 'が集荷待ち。あと' + durationFor(g, left) + '秒でトラックに積み込みます。'
   const rates = allocate(g)
   const next = Math.min(
-    ...g.tanks.map((t, i) => Math.ceil((1 - t.progress) / growth(t, rates[i]) / (g.boost ? 3 : 1))),
+    ...g.tanks.map((t, i) => Math.ceil((1 - t.progress) / growth(t, rates[i], g) / (g.boost ? 3 : 1))),
   )
   return (
-    '水槽ごとに収穫し、8秒おきにトラックが回収。' +
-    (next <= left ? '次の便まであと' + left + '秒。' : '飼育中です。')
+    '水槽ごとに収穫し、定期便のトラックが回収。' +
+    (next <= left ? '次の便まであと' + durationFor(g, left) + '秒。' : '飼育中です。')
   )
 }
 export function instruction(g: Game, w: World) {

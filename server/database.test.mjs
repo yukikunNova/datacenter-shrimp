@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import postgres from 'postgres'
+import { simulate } from '../tests/pacing.ts'
 import { clearRun } from '../tests/winner.ts'
 import { proofOf } from '../src/race.ts'
 import { makeHandler } from './handler.mjs'
@@ -25,14 +26,17 @@ test('テスト専用の空のDBで、申告時刻の検算・重複排除・自
     const count = await sql`select count(*)::int n from pg_tables where schemaname='shrimp'`
     assert.equal(count[0].n, 0)
     await sql.unsafe(readFileSync('schema.sql', 'utf8'))
-    const a = proofOf(clearRun()),
+    const a = proofOf(simulate('market')),
       b = proofOf(clearRun(true))
+    assert.ok(a.actions.some(([, key]) => key === 'study:starter'))
+    assert.ok(a.seconds > 60 && a.seconds % 3 === 0)
     const token = randomBytes(32).toString('hex')
     const first = { name: '水星のエビ', proof: a, token }
     assert.deepEqual((await call()).body.rows, [])
     assert.equal((await call(first, 'https://wrong.invalid')).status, 403)
     assert.equal((await call({ ...first, name: '<bad>' })).status, 400)
     assert.equal((await call({ ...first, proof: { ...a, seconds: 1 } })).status, 422)
+    assert.equal((await call({ ...first, proof: { ...a, seconds: a.seconds - 1 } })).status, 422)
     assert.equal((await call(first)).status, 200)
     assert.equal((await call(first)).status, 200)
     assert.equal((await call({ ...first, proof: b })).status, 200)

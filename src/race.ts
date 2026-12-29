@@ -1,5 +1,8 @@
+import { study } from './research.ts'
 import {
   start,
+  elapsed,
+  toTicks,
   tick,
   type Game,
   type Kind,
@@ -39,6 +42,18 @@ function apply(g: Game, key: string) {
     case 'feed':
     case 'clean':
       return care(g, op, a === undefined ? undefined : n)
+    case 'study':
+      return study(g, a)
+    case 'robot':
+      if (a === 'clean' && g.lab.clean) {
+        g.lab.autoClean = !g.lab.autoClean
+        return true
+      }
+      if (a === 'boost' && g.lab.boost) {
+        g.lab.autoBoost = !g.lab.autoBoost
+        return true
+      }
+      return false
     case 'feeder':
       g.feeder = !g.feeder
       return true
@@ -78,14 +93,14 @@ function apply(g: Game, key: string) {
   }
 }
 const commandPattern =
-  /^(?:(?:buy|upgrade):(?:tank|rack):\d+|extend:(?:floor|farm)|(?:feed|clean)(?::\d+)?|change:\d+:\d+|priority:(?:-1|\d+)|(?:accept|pay):\d+|plan:(?:cloud|farm|rush)|settle:(?:keep|pay)|auto|feeder|improve|boost|mission|collectOrder|cancelOrder)$/
+  /^(?:(?:buy|upgrade):(?:tank|rack):\d+|extend:(?:floor|farm)|(?:feed|clean)(?::\d+)?|change:\d+:\d+|priority:(?:-1|\d+)|(?:accept|pay):\d+|plan:(?:cloud|farm|rush)|settle:(?:keep|pay)|study:(?:starter|feed|clean|boost|growth)|robot:(?:clean|boost)|auto|feeder|improve|boost|mission|collectOrder|cancelOrder)$/
 
 // 盤面を変える操作のみを記録。音量や視点、選択中の画面、実時間は含めない。
 export function command(g: Game, key: string) {
   const live = g.debt > 0
   if (key.length > 48 || !commandPattern.test(key) || !apply(g, key)) return false
   if (live && g.actions) {
-    if (g.actions.length >= MAX_ACTIONS || g.time > MAX_SECONDS) g.actions = null
+    if (g.actions.length >= MAX_ACTIONS || elapsed(g.time) > MAX_SECONDS) g.actions = null
     else g.actions.push([g.time, key])
   }
   return true
@@ -108,6 +123,8 @@ export function verify(input: unknown): Score | null {
     actions.length > MAX_ACTIONS
   )
     return null
+  const target = toTicks(seconds)
+  if (!Number.isInteger(target)) return null
   const g = start()
   g.actions = null
   let budget = 3_000_000
@@ -120,10 +137,10 @@ export function verify(input: unknown): Score | null {
   for (const step of actions) {
     if (!Array.isArray(step) || step.length !== 2) return null
     const [at, key] = step
-    if (!Number.isSafeInteger(at) || at < g.time || at > seconds || typeof key !== 'string') return null
+    if (!Number.isSafeInteger(at) || at < g.time || at > target || typeof key !== 'string') return null
     if (!advance(at) || !g.debt || !command(g, key)) return null
   }
-  if (!advance(seconds) || g.debt || g.clearedAt !== seconds) return null
+  if (!advance(target) || g.debt || g.clearedAt !== seconds) return null
   return { seconds, shipped: g.shipped, racks: g.racks.length, tanks: g.tanks.length }
 }
 export function ranked(entries: Entry[]) {

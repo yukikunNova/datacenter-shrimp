@@ -1,5 +1,6 @@
+import { animal, icon } from './icons.ts'
 import { endpoint, registered, publicBoard } from './online.ts'
-import type { Game } from './game.ts'
+import { elapsed, type Game } from './game.ts'
 import { duration, proofOf, verify, type Proof } from './race.ts'
 import { addScore, loadScores, shareRace, table, validName, type Run } from './records.ts'
 import { quantity } from './species.ts'
@@ -71,11 +72,14 @@ export function ranking(g: Game, mode: string) {
     logo: 'trophy',
     body: `
  ${guest ? `<section class="arrival"><h3>${guest.name}からの挑戦状</h3><b class="gold">完済 ${duration(guest.seconds)}</b><p>出荷 ${quantity(guest.shipped)} ・ 水槽 ${guest.tanks}基</p>${button('addFriend', 'フレンドに追加', 'primary')}</section>` : ''}
- <div class="scorecard">
+ <div class="scorecard ${mode === 'finish' ? 'victory' : ''}">
+ ${mode === 'finish' ? `<div class="victory-art">${animal(0)}${icon('trophy')}${animal(g.receipts[0]?.id ?? 0)}</div>` : ''}
  <small>${trial ? 'タイムアタック' : '通常の経営'} ・ 借金300億円</small>
- <b>${g.clearedAt ? duration(g.clearedAt) + ' で完済' : !g.debt ? '完済済み' : duration(g.time) + ' 経過'}</b>
+ <b>${g.clearedAt ? duration(g.clearedAt) + ' で完済' : !g.debt ? '完済済み' : duration(elapsed(g.time)) + ' 経過'}</b>
  <span>自己ベスト　${best ? duration(best.seconds) : '未記録'}</span>
+ ${mode === 'finish' ? '<small>パソコン1台の排熱から、' + g.floors + '階建ての宇宙養殖場へ。<br>' + quantity(g.shipped) + '出荷 ・ ロボがお世話した回数 ' + (g.lab.fed + g.lab.cleaned).toLocaleString('ja-JP') + '回</small>' : ''}
  </div>
+ ${mode === 'finish' ? button('share', '完済の記念写真をシェア', 'orange') : ''}
  ${board.error ? '<small class="warn">' + board.error + '</small>' : ''}
  ${(!g.actions || (g.clearedAt && !checked)) && !board.error ? '<small>旧セーブや記録上限を超えた経営は参考タイムです。新規開始でランキングに参加できます。</small>' : ''}
  <p>短いゲーム内時間で完済するほど上位。倍速でも同じ基準です。停止中や決算待ちの時間は含みません。</p>

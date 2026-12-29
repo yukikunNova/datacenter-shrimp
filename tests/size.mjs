@@ -75,7 +75,8 @@ try {
           '.clock',
           '.boost',
           '#placing',
-          '.storyLink',
+          '#storyLink',
+          '#labButton',
         ]
         const rects = selectors.map((s) => document.querySelector(s).getBoundingClientRect())
         for (const [i, r] of rects.entries()) {

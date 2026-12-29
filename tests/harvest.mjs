@@ -132,7 +132,23 @@ async function exercise(width, height, phone) {
   console.log(width, '一括出荷、旧セーブ、消音と再開を確認')
   await page.close()
 }
+async function retry() {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  page.setDefaultTimeout(12000)
+  page.on('pageerror', (e) => errors.push(e.message))
+  let calls = 0
+  await page.route('**/orbital-tide.mp3', (route) => (++calls === 1 ? route.abort() : route.continue()))
+  await page.goto(url)
+  await page.getByRole('button', { name: '設定', exact: true }).click()
+  await page.getByText('BGM読込失敗', { exact: true }).waitFor()
+  await page.getByRole('button', { name: 'BGMを再読み込み', exact: true }).click()
+  await page.getByText('再生中', { exact: true }).waitFor()
+  assert.equal(calls, 2)
+  await page.close()
+  console.log('音源の取得失敗からBGMを再開')
+}
 try {
+  await retry()
   await exercise(1366, 768, false)
   await exercise(390, 844, true)
   assert.deepEqual(errors, [])

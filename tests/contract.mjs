@@ -36,7 +36,7 @@ try {
   await tap('飼育')
   await page.locator('[data-action="feed"]').tap()
   await tap('5倍速')
-  await page.locator('#settlement').waitFor({ timeout: 18000 })
+  await page.locator('#settlement').waitFor({ timeout: 48000 })
   await tap('決算・次の契約')
   await shot('result')
   await tap('養殖優先で営業開始')

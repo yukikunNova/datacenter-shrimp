@@ -18,7 +18,10 @@
     "returning": "node tests/returning.mjs",
     "harvest": "node tests/harvest.mjs",
     "contract": "node tests/contract.mjs",
-    "ranking": "node tests/ranking.mjs"
+    "ranking": "node tests/ranking.mjs",
+    "lab": "node tests/lab.mjs",
+    "pacing": "node tests/pacing.ts",
+    "journey": "node tests/journey.mjs"
   },
   "devDependencies": {
     "@fontsource/dotgothic16": "^6.0.0",

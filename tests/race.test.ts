@@ -38,7 +38,7 @@ test('旧データ・タイムの捏造・未完済・無効な操作は登録�
   assert.equal(proofOf(g), null)
   assert.equal(verify({ seconds: 99999999999, actions: [] }), null)
 })
-test('毎秒の自動返済の完済も確認し、順位が重複しない', async () => {
+test('自動返済での完済も確認し、順位が重複しない', async () => {
   const race = await import('../src/race.ts')
   const { clearRun } = await import('./winner.ts')
   const g = clearRun(true)
