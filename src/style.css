@@ -1,0 +1,1203 @@
+@import '@fontsource/dotgothic16/japanese-400.css';
+@import '@fontsource/space-mono/latin-700.css';
+
+:root {
+  --bg: #07091b;
+  --pane: #12152bf7;
+  --border: #465072;
+  --edge: #252842;
+  --lite: #a9bade;
+  --soft: #8b9cbc;
+  --text: #f0f4ff;
+  --mint: #60f6bb;
+  --gold: #ffd867;
+  --salmon: #ff856e;
+  --cyan: #64e9ff;
+  --violet: #ba9bff;
+  --num: 'Space Mono', monospace;
+  --font: 'Space Mono', DotGothic16, 'Hiragino Sans', sans-serif;
+  --space: clamp(15px, 2.05vw, 36px);
+  --bottom: max(var(--space), env(safe-area-inset-bottom));
+  --top: max(var(--space), env(safe-area-inset-top));
+  --cut: polygon(
+    0 8px,
+    4px 8px,
+    4px 4px,
+    8px 4px,
+    8px 0,
+    calc(100% - 8px) 0,
+    calc(100% - 8px) 4px,
+    calc(100% - 4px) 4px,
+    calc(100% - 4px) 8px,
+    100% 8px,
+    100% calc(100% - 8px),
+    calc(100% - 4px) calc(100% - 8px),
+    calc(100% - 4px) calc(100% - 4px),
+    calc(100% - 8px) calc(100% - 4px),
+    calc(100% - 8px) 100%,
+    8px 100%,
+    8px calc(100% - 4px),
+    4px calc(100% - 4px),
+    4px calc(100% - 8px),
+    0 calc(100% - 8px)
+  );
+  color-scheme: dark;
+  color: var(--text);
+  background: var(--bg);
+  font: 700 15px var(--font);
+  font-synthesis: weight;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+a,
+input,
+select {
+  color: inherit;
+  font: inherit;
+  border: none;
+  text-decoration: none;
+}
+button,
+a {
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.4;
+  background: transparent;
+  touch-action: manipulation;
+}
+button:focus-visible,
+a:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: -3px;
+}
+button:active,
+a:active {
+  translate: 0 2px;
+}
+button:disabled {
+  cursor: default;
+  color: #9fa9c3;
+  opacity: 0.72;
+}
+small {
+  font-size: 12px;
+  color: var(--lite);
+}
+em {
+  font-style: normal;
+}
+img {
+  image-rendering: pixelated;
+  pointer-events: none;
+  vertical-align: middle;
+}
+.icon {
+  width: 24px;
+  height: 24px;
+}
+.animal {
+  width: 64px;
+  height: 56px;
+}
+[hidden] {
+  display: none !important;
+}
+#world {
+  width: 100vw;
+  height: 100dvh;
+  touch-action: none;
+  cursor: grab;
+  display: block;
+  image-rendering: pixelated;
+}
+#world:active {
+  cursor: grabbing;
+}
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+#hud button,
+#hud a,
+#hud dialog,
+#hud input,
+#hud select {
+  pointer-events: auto;
+}
+.panel {
+  background: var(--pane);
+  border: 2px solid var(--border);
+  box-shadow:
+    inset 0 2px #272d49,
+    inset 0 -3px #0a0c1a,
+    0 0 0 2px #05081a,
+    0 4px 0 1px #01021396;
+  border-radius: 10px;
+}
+.top {
+  position: absolute;
+  left: var(--space);
+  right: var(--space);
+  top: var(--top);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+.brand {
+  gap: 9px;
+  text-align: left;
+  white-space: nowrap;
+  filter: drop-shadow(0 3px #030415);
+}
+.brand .animal {
+  width: 68px;
+  height: auto;
+}
+.brand > span {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+}
+.brand strong {
+  font-size: clamp(22px, 2vw, 34px);
+  line-height: 1.15;
+  letter-spacing: 0.035em;
+  -webkit-text-stroke: 0.8px;
+  text-shadow: 0 3px #4e5377;
+}
+.brand em {
+  color: #ff8669;
+  text-shadow: 0 3px #973744;
+}
+.brand small {
+  letter-spacing: 0.28em;
+  font-size: 11px;
+  line-height: 1;
+  color: #939ece;
+}
+.resources {
+  display: flex;
+  height: 70px;
+  align-items: stretch;
+  margin-right: 3vw;
+}
+.resources button {
+  position: relative;
+  gap: 10px;
+  text-align: left;
+  justify-content: flex-start;
+  padding: 6px clamp(14px, 1.55vw, 29px);
+  white-space: nowrap;
+}
+.resources button + button:before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 20%;
+  height: 60%;
+  width: 2px;
+  background: #303651;
+}
+.resources .icon {
+  width: 30px;
+  height: 30px;
+  filter: drop-shadow(0 2px #080921);
+}
+.resources span {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: #b5c0de;
+}
+.resources b {
+  display: block;
+  font: 700 clamp(17px, 1.45vw, 24px)/1.35 var(--font);
+  letter-spacing: 0;
+  min-width: 7ch;
+  color: var(--gold);
+  margin-top: 3px;
+}
+.resources small {
+  font-size: 11px;
+  letter-spacing: 0;
+  color: var(--soft);
+}
+#rate {
+  color: var(--mint);
+  font-size: 12px;
+}
+#heat {
+  color: #ffc187;
+}
+#heat small {
+  font-size: 0.71em;
+  color: #dfab86;
+}
+#heat.warning em {
+  color: #ff6e70;
+}
+#debt {
+  color: #ff978e;
+  min-width: 10ch;
+}
+.options {
+  display: flex;
+  gap: 10px;
+}
+.options button {
+  height: 48px;
+  min-width: 48px;
+}
+.xshare {
+  padding: 0 14px;
+  gap: 10px;
+}
+.xlogo {
+  font:
+    500 22px/1 Arial,
+    sans-serif;
+}
+.mission {
+  position: absolute;
+  top: calc(var(--top) + 96px);
+  left: var(--space);
+  width: 235px;
+  display: grid;
+  gap: 10px;
+  text-align: left;
+  padding: 13px 15px 16px;
+  justify-content: stretch;
+  background: #10142be8;
+}
+.mission-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gold);
+  font-size: 13px;
+  letter-spacing: 0.05em;
+}
+.mission-head img {
+  width: 18px;
+  height: 18px;
+}
+#reward {
+  margin-left: auto;
+  color: var(--gold);
+  letter-spacing: 0;
+}
+#goal {
+  font-size: 15px;
+}
+.track {
+  display: block;
+  background: #282d48;
+  height: 7px;
+  box-shadow: inset 0 2px #0b0e23;
+  overflow: hidden;
+  border-radius: 2px;
+}
+.track i {
+  display: block;
+  background: var(--gold);
+  height: 100%;
+  transition: width 0.18s;
+}
+.mission.ready {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: #292037;
+}
+.mission.ready .track i {
+  background: #ffe78b;
+}
+.camera,
+#floors {
+  position: absolute;
+  right: var(--space);
+  bottom: calc(var(--bottom) + 112px);
+  display: grid;
+  justify-items: center;
+}
+.camera button,
+#floors button {
+  width: 46px;
+  height: 44px;
+}
+.camera button + button {
+  border-top: 1px solid #303850;
+}
+#floors {
+  left: var(--space);
+  right: auto;
+}
+#floors b {
+  padding: 4px;
+  color: #dbdcff;
+}
+.clock,
+.toolbar,
+.boost {
+  position: absolute;
+  bottom: var(--bottom);
+}
+.clock {
+  left: var(--space);
+  display: grid;
+  gap: 10px;
+}
+.clock strong {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 17px;
+  letter-spacing: 0.05em;
+  text-shadow: 0 2px 2px #080918;
+}
+.clock .icon {
+  width: 22px;
+  height: 22px;
+}
+.speeds {
+  display: flex;
+  padding: 4px;
+  gap: 3px;
+}
+.speeds button {
+  border-radius: 5px;
+  width: 45px;
+  height: 37px;
+  color: #a4afd0;
+  font-size: 16px;
+}
+.speeds button[aria-pressed='true'],
+.speeds .paused {
+  color: #071e28;
+  background: var(--mint);
+  box-shadow: inset 0 -3px #2daf8c;
+}
+.pause {
+  width: 13px;
+  height: 15px;
+  border-inline: 4px solid;
+}
+.paused .pause {
+  width: 0;
+  height: 0;
+  border-inline: 0;
+  border-left: 13px solid;
+  border-block: 8px solid transparent;
+}
+.toolbar {
+  display: flex;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 7px;
+  gap: 5px;
+  background: #0f1125;
+}
+.tool {
+  border-radius: 6px;
+  display: flex;
+  position: relative;
+  width: clamp(74px, 6vw, 102px);
+  height: 83px;
+  gap: 6px;
+  flex-direction: column;
+  letter-spacing: 0.03em;
+  font-size: 14px;
+  background: linear-gradient(#272c4c, #1b203a);
+  box-shadow:
+    inset 0 2px #414969,
+    inset 0 -3px #14172d;
+}
+.tool .icon {
+  width: 38px;
+  height: 38px;
+  filter: drop-shadow(0 3px 0 #0c0d22);
+}
+.tool.dot:after {
+  content: '';
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  width: 8px;
+  height: 8px;
+  background: #ff645b;
+  box-shadow:
+    0 0 0 2px #151934,
+    0 0 12px #ff6648;
+}
+.tool.selected {
+  background: #3e3468;
+  box-shadow: inset 0 0 0 2px #b49bff;
+}
+.boost {
+  right: var(--space);
+  gap: 10px;
+  padding: 13px 16px 15px;
+  border-color: #9b503a;
+  background: linear-gradient(#372337, #291b30);
+  box-shadow:
+    inset 0 2px #653445,
+    inset 0 -3px #1b1327,
+    0 3px #0b081b;
+}
+.boost .icon {
+  width: 34px;
+  height: 34px;
+}
+.boost > span {
+  display: grid;
+  gap: 9px;
+}
+.boost > span > span:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 136px;
+  color: #ffcb89;
+}
+.boost .track {
+  background: #1a1224;
+}
+.boost .track i {
+  background: linear-gradient(90deg, #ff6342, #ffb845);
+}
+#boost.charged {
+  border-color: #ffac57;
+  box-shadow:
+    inset 0 2px #9b4455,
+    0 0 20px #ff692d42;
+}
+#boost.charged .icon {
+  filter: drop-shadow(0 0 7px #ff6828);
+}
+#placing,
+#notice {
+  position: absolute;
+  bottom: calc(var(--bottom) + 117px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.place {
+  display: flex;
+  align-items: center;
+  padding: 10px 10px 10px 17px;
+  gap: 15px;
+  border-color: var(--violet);
+}
+.place span {
+  display: grid;
+  gap: 4px;
+}
+#notice {
+  bottom: auto;
+  top: calc(var(--top) + 90px);
+  padding: 10px 18px;
+  background: #0c1027ef;
+  color: #fffac9;
+  border: 1px solid #615b86;
+  opacity: 0;
+  transition: opacity 0.2s;
+  border-radius: 6px;
+  max-width: 92vw;
+  white-space: normal;
+  text-align: center;
+  width: max-content;
+}
+#notice.show {
+  opacity: 1;
+}
+#saveError {
+  position: absolute;
+  left: 5%;
+  bottom: 30%;
+  color: var(--gold);
+  background: var(--bg);
+  padding: 12px;
+}
+#profit {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+#profit span {
+  display: block;
+  font: 700 23px var(--num);
+  color: #ffeb7b;
+  text-shadow:
+    2px 2px #261830,
+    -2px 2px #261830,
+    2px -2px #261830,
+    -2px -2px #261830,
+    0 4px #190b18;
+  animation: profit 2s both;
+  white-space: nowrap;
+}
+@keyframes profit {
+  from {
+    translate: 0 25px;
+    opacity: 0;
+  }
+  15% {
+    translate: 0 -8px;
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    translate: 0 -48px;
+    opacity: 0;
+  }
+}
+@media (hover: hover) {
+  button:not(:disabled):hover,
+  a:hover {
+    filter: brightness(1.25);
+  }
+  .tool:hover {
+    background: linear-gradient(#393c64, #222742);
+    translate: 0 -2px;
+  }
+  .camera button:hover,
+  #floors button:hover,
+  .speeds button:not([aria-pressed='true']):not(.paused):hover {
+    background-color: #262b49;
+  }
+}
+@media (max-width: 1200px) {
+  .brand .animal {
+    width: 49px;
+  }
+  .brand strong {
+    font-size: 21px;
+  }
+  .brand small {
+    font-size: 9px;
+  }
+  .resources {
+    margin: 0;
+    height: 63px;
+  }
+  .resources .icon {
+    width: 25px;
+    height: 25px;
+  }
+  .resources button {
+    padding: 6px 12px;
+    gap: 7px;
+  }
+  .options {
+    gap: 6px;
+  }
+  .options button {
+    min-width: 43px;
+    height: 43px;
+  }
+  .xshare {
+    padding: 0 10px;
+  }
+  .tool {
+    width: 69px;
+    height: 76px;
+  }
+  .tool .icon {
+    width: 33px;
+    height: 33px;
+  }
+  .speeds button {
+    width: 37px;
+  }
+  .boost {
+    padding: 10px;
+    gap: 4px;
+  }
+  .boost .icon {
+    width: 26px;
+    height: 26px;
+  }
+  .boost > span > span:first-child {
+    min-width: 114px;
+    gap: 5px;
+    font-size: 13px;
+  }
+  .mission {
+    width: 211px;
+    top: calc(var(--top) + 84px);
+  }
+}
+@media (max-width: 1030px) {
+  .xshare span + span {
+    display: none;
+  }
+  .resources .icon {
+    display: none;
+  }
+  .resources small {
+    font-size: 10px;
+  }
+  .tool {
+    width: 61px;
+    font-size: 13px;
+  }
+  .mission {
+    background: #10142bec;
+    width: max-content;
+    padding: 10px 12px;
+    min-width: 184px;
+  }
+  #goal {
+    font-size: 13px;
+  }
+}
+@media (max-width: 910px) and ((min-height: 561px) or (max-width: 529px)) {
+  .clock,
+  .boost {
+    bottom: calc(var(--bottom) + 105px);
+  }
+  .speeds button {
+    width: 38px;
+  }
+  .clock {
+    gap: 4px;
+  }
+  .camera,
+  #floors {
+    bottom: calc(var(--bottom) + 200px);
+  }
+  .toolbar {
+    width: calc(100% - var(--space) * 2);
+  }
+  .tool {
+    flex: 1;
+  }
+  .top {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .resources {
+    order: 3;
+  }
+  .resources .icon {
+    display: block;
+  }
+  .mission {
+    right: var(--space);
+    left: auto;
+    top: calc(var(--top) + 61px);
+    gap: 5px;
+    height: 64px;
+  }
+  .mission .track {
+    display: none;
+  }
+  #placing {
+    bottom: calc(var(--bottom) + 195px);
+  }
+  #notice {
+    top: calc(var(--top) + 135px);
+  }
+}
+@media (max-width: 660px) and ((min-height: 561px) or (max-width: 529px)) {
+  :root {
+    --space: 12px;
+  }
+  .top {
+    gap: 12px;
+  }
+  .brand {
+    gap: 3px;
+  }
+  .brand .animal {
+    width: 41px;
+  }
+  .brand strong {
+    font-size: clamp(14px, 4.35vw, 22px);
+    -webkit-text-stroke: 0.4px;
+  }
+  .brand small {
+    font-size: 7px;
+    letter-spacing: 0.24em;
+  }
+  .brand > span {
+    gap: 5px;
+  }
+  .options {
+    gap: 5px;
+  }
+  .options button {
+    min-width: 36px;
+    height: 38px;
+    padding: 0 5px;
+    border-radius: 7px;
+  }
+  .options .icon {
+    width: 21px;
+    height: 21px;
+  }
+  .xlogo {
+    font-size: 18px;
+  }
+  .resources {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 1.05fr 1fr 1.1fr;
+    height: 61px;
+  }
+  .resources button {
+    gap: 4px;
+    padding: 4px 6px;
+    justify-content: center;
+  }
+  .resources span {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+  .resources b {
+    font-size: clamp(12px, 3.4vw, 17px);
+    min-width: 0 !important;
+    letter-spacing: -0.045em;
+  }
+  .resources .watts span > small {
+    display: none;
+  }
+  #rate {
+    font-size: 9px;
+  }
+  .resources .icon {
+    width: 17px;
+    height: 17px;
+  }
+  .mission {
+    top: calc(var(--top) + 124px);
+    left: var(--space);
+    right: auto;
+    height: auto;
+    gap: 5px;
+    min-width: 180px;
+  }
+  .mission-head {
+    font-size: 11px;
+  }
+  .mission-head img {
+    width: 15px;
+    height: 15px;
+  }
+  #notice {
+    top: calc(var(--top) + 194px);
+    font-size: 13px;
+  }
+  .toolbar {
+    padding: 4px;
+    gap: 3px;
+  }
+  .tool {
+    height: 67px;
+    gap: 6px;
+    font-size: clamp(10px, 2.75vw, 14px);
+    letter-spacing: -0.03em;
+    min-width: 0;
+  }
+  .tool .icon {
+    width: 30px;
+    height: 30px;
+  }
+  .boost,
+  .clock {
+    bottom: calc(var(--bottom) + 91px);
+  }
+  .boost .icon {
+    width: 23px;
+    height: 23px;
+  }
+  .boost {
+    padding: 10px 7px 12px;
+  }
+  .boost > span > span:first-child {
+    font-size: 12px;
+    min-width: 100px;
+  }
+  .speeds button {
+    height: 34px;
+    width: 36px;
+    font-size: 14px;
+  }
+  .clock strong {
+    gap: 7px;
+    font-size: 14px;
+  }
+  .clock .icon {
+    width: 16px;
+    height: 16px;
+  }
+  .camera {
+    display: flex;
+    bottom: calc(var(--bottom) + 178px);
+  }
+  .camera button,
+  #floors button {
+    width: 39px;
+    height: 40px;
+    border-top: none;
+  }
+  #floors {
+    bottom: calc(var(--bottom) + 178px);
+    display: flex;
+  }
+  #placing {
+    bottom: calc(var(--bottom) + 231px);
+  }
+  .place {
+    gap: 7px;
+    font-size: 12px;
+    padding: 7px;
+  }
+  #profit span {
+    font-size: 16px;
+  }
+}
+@media (max-width: 384px) {
+  .resources .icon {
+    display: none;
+  }
+  .speeds button {
+    width: 31px;
+  }
+  .tool span {
+    letter-spacing: -0.1em;
+  }
+  .toolbar {
+    gap: 2px;
+  }
+  .brand .animal {
+    width: 33px;
+  }
+  .place b {
+    white-space: normal;
+    max-width: 105px;
+  }
+}
+@media (max-height: 720px) and (max-width: 660px) and ((min-height: 561px) or (max-width: 529px)) {
+  .camera {
+    bottom: auto;
+    top: calc(var(--top) + 124px);
+  }
+  .camera button {
+    width: 33px;
+    height: 42px;
+  }
+  #floors {
+    bottom: calc(var(--bottom) + 165px);
+  }
+  #placing {
+    bottom: calc(var(--bottom) + 160px);
+  }
+}
+@media (max-height: 560px) and (min-width: 530px) {
+  :root {
+    --space: 7px;
+  }
+  .brand .animal {
+    width: 31px;
+  }
+  .brand {
+    gap: 4px;
+  }
+  .brand strong {
+    font-size: 15px;
+  }
+  .brand small {
+    font-size: 7px;
+  }
+  .brand > span {
+    gap: 4px;
+  }
+  .top {
+    gap: 4px;
+  }
+  .options {
+    gap: 4px;
+  }
+  .options button {
+    min-width: 35px;
+    height: 36px;
+    padding: 0;
+  }
+  .options span + span {
+    display: none;
+  }
+  .options .icon {
+    width: 20px;
+    height: 20px;
+  }
+  .resources {
+    height: 45px;
+  }
+  .resources button {
+    padding: 3px 8px;
+    gap: 0;
+  }
+  .resources .icon,
+  .resources .watts span > small {
+    display: none;
+  }
+  .resources span,
+  #rate {
+    font-size: 10px;
+  }
+  .resources b {
+    font-size: 13px;
+    margin-top: 0;
+  }
+  .toolbar {
+    padding: 4px;
+    gap: 3px;
+  }
+  .tool {
+    height: 57px;
+    gap: 3px;
+    width: clamp(42px, 6.2vw, 62px);
+    font-size: 11px;
+    letter-spacing: -0.06em;
+  }
+  .tool .icon {
+    width: 27px;
+    height: 27px;
+  }
+  .mission {
+    top: 60px;
+    gap: 3px;
+    padding: 7px;
+    min-width: 148px;
+    width: max-content;
+  }
+  .mission-head,
+  #reward {
+    font-size: 10px;
+  }
+  #goal {
+    font-size: 12px;
+  }
+  .mission .track {
+    display: none;
+  }
+  .clock {
+    gap: 5px;
+  }
+  .clock strong {
+    font-size: 13px;
+  }
+  .clock .icon {
+    width: 16px;
+    height: 16px;
+  }
+  .speeds {
+    padding: 2px;
+    gap: 1px;
+  }
+  .speeds button {
+    width: 30px;
+    height: 31px;
+    font-size: 13px;
+  }
+  .boost {
+    padding: 8px;
+  }
+  .boost .icon {
+    display: none;
+  }
+  .boost > span > span:first-child {
+    min-width: 90px;
+    font-size: 11px;
+  }
+  .camera,
+  #floors {
+    bottom: 87px;
+  }
+  .camera button,
+  #floors button {
+    width: 36px;
+    height: 36px;
+  }
+  #placing {
+    bottom: 81px;
+  }
+  .place {
+    padding: 6px;
+    font-size: 12px;
+  }
+  #notice {
+    top: 60px;
+    font-size: 12px;
+  }
+  #profit span {
+    font-size: 16px;
+  }
+}
+@media (max-height: 560px) and (min-width: 530px) and (max-width: 650px) {
+  .brand > span,
+  .resources .watts span > small,
+  #rate {
+    display: none;
+  }
+  .resources button {
+    padding: 3px 5px;
+  }
+  .tool {
+    width: 38px;
+    font-size: 10px;
+  }
+  .toolbar {
+    gap: 1px;
+  }
+  .boost {
+    padding: 6px;
+  }
+  .clock strong {
+    font-size: 10px;
+  }
+  .speeds button {
+    width: 24px;
+    font-size: 11px;
+  }
+  .camera button {
+    height: 31px;
+  }
+  .boost > span > span:first-child {
+    min-width: auto;
+  }
+}
+@media (max-width: 355px) and ((min-height: 561px) or (max-width: 529px)) {
+  :root {
+    --space: 8px;
+  }
+  .brand strong {
+    font-size: 14px;
+  }
+  .brand small {
+    font-size: 6px;
+  }
+  .brand .animal {
+    width: 28px;
+  }
+  .options {
+    gap: 3px;
+  }
+  .options button {
+    min-width: 32px;
+  }
+  .top {
+    column-gap: 3px;
+  }
+  .camera button {
+    width: 30px;
+  }
+  .mission {
+    min-width: 0;
+    width: 153px;
+    padding: 7px;
+  }
+  .mission-head,
+  #reward {
+    font-size: 10px;
+  }
+  #goal {
+    font-size: 12px;
+  }
+  .boost {
+    padding: 9px 5px;
+  }
+  .boost .icon {
+    width: 20px;
+    height: 20px;
+  }
+}
+@media (min-width: 661px) and (max-width: 735px) and (min-height: 561px) {
+  .resources .icon {
+    display: none;
+  }
+}
+@media (max-width: 660px) and ((min-height: 561px) or (max-width:529px)) {
+  #hud:has(#placing:not([hidden])) :is(.clock, .boost) {
+    display: none;
+  }
+  #placing {
+    bottom: calc(var(--bottom) + 88px);
+  }
+  #floors {
+    bottom: calc(var(--bottom) + 174px);
+  }
+  .place {
+    padding: 7px;
+  }
+  .place .primary {
+    font-size: 12px;
+    padding: 8px 9px;
+  }
+}
+@media (max-width: 529px) and (max-height: 560px) {
+  .top {
+    row-gap: 6px;
+  }
+  .resources {
+    height: 46px;
+  }
+  .resources b {
+    margin: 0;
+  }
+  .camera,
+  .mission {
+    top: calc(var(--top) + 98px);
+  }
+  .mission {
+    gap: 3px;
+    padding: 6px;
+  }
+  .camera button {
+    height: 37px;
+  }
+  .tool {
+    height: 53px;
+    gap: 3px;
+  }
+  .tool .icon {
+    height: 25px;
+    width: 25px;
+  }
+  .clock,
+  .boost {
+    bottom: calc(var(--bottom) + 74px);
+  }
+  .clock strong {
+    font-size: 12px;
+  }
+  #floors {
+    bottom: calc(var(--bottom) + 146px);
+  }
+  #placing {
+    bottom: calc(var(--bottom) + 70px);
+  }
+  #notice {
+    top: calc(var(--top) + 145px);
+  }
+}

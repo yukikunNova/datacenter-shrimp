@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict'
+import { browser, server, url, out } from './browser.mjs'
+const errors = []
+async function play(width, height, name) {
+  const mobile = width < 600
+  const page = await browser.newPage({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile })
+  page.setDefaultTimeout(4000)
+  page.on('pageerror', (e) => {
+    errors.push(e.message)
+    console.error(e)
+  })
+  const shot = async (label) => page.screenshot({ path: out + '/' + name + '-' + label + '.png' })
+  const button = (label) => page.getByRole('button', { name: label, exact: true })
+  const tap = async (label) => (mobile ? button(label).tap() : button(label).click())
+  await page.goto(url)
+  await page.locator('canvas#world').waitFor()
+  await page.evaluate(() => document.fonts.ready)
+  await page.waitForTimeout(450)
+  await shot('start')
+  assert.ok(await page.locator('canvas#world').evaluate((el) => el.width >= 300))
+  if (process.env.SHOTS) return
+  await tap('一時停止')
+  await tap('サーバー')
+  await shot('build')
+  await tap('空き区画に建設')
+  await tap('報酬を受け取る')
+  await tap('水槽')
+  await tap('空き区画に建設')
+  await tap('熱転送')
+  await shot('heat')
+  await tap('閉じる')
+  await tap('図鑑')
+  await shot('book')
+  await tap('閉じる')
+  await tap('再生')
+  await tap('5倍速')
+  await page.waitForTimeout(2000)
+  await tap('一時停止')
+  await tap('経営')
+  await shot('stats')
+  await tap('閉じる')
+  await tap('シェア')
+  await shot('share')
+  const download = page.waitForEvent('download')
+  await tap('画像を保存')
+  await (await download).saveAs(out + '/' + name + '-card.png')
+  await tap('閉じる')
+  await page.reload()
+  await button('再生').waitFor()
+  await shot('reload')
+  await page.close()
+}
+try {
+  await play(1440, 900, 'desktop')
+  await play(390, 844, 'phone')
+  await play(1280, 720, 'small')
+  assert.deepEqual(errors, [])
+} finally {
+  await browser.close()
+  await server?.close()
+}
