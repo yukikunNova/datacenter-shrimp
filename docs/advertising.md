@@ -2,10 +2,14 @@
 
 ゲームと[宇宙養殖ガイド](https://yukikunnova.github.io/datacenter-shrimp/guide/)は、既定で広告の通信も表示も行いません。AdSenseの所有確認やサイト審査はファイルを作成しただけでは完了しません。ホストのルートは別のリポジトリが管理します。このプロジェクトからは変更しません。
 
-## まず確認すること
+## 現在の確認状況
+
+2026年12月29日、AdSenseで確認したパブリッシャーIDの16桁が、準備済みの `ads.txt`、確認用メタタグ、紹介ページの3点と一致しました。ゲームとガイドは所有確認用の `verify` で配信し、広告スクリプトを読み込みません。Google側のサイト確認と審査は別途必要です。
+
+## アカウントとサイトの確認手順
 
 1. AdMobに使用しているGoogleアカウントで [AdSense](https://adsense.google.com/start/) を開きます。Webサイトの収益化が未設定なら、既存アカウントにコンテンツ向けAdSenseを追加する案内を確認します。新規の重複アカウントは作成しません。[GoogleのAdMob連携手順](https://support.google.com/adsense/answer/6023158?hl=ja) ・ [複数アカウントの扱い](https://support.google.com/adsense/answer/9729?hl=ja)
-2. 「アカウント → 設定 → アカウント情報」で、パブリッシャーIDの16桁が [準備したads.txtの2列目](../adsense/ads.txt) と一致するか確認します。用意した値は既存の公開用アプリ情報に基づく候補です。末尾だけで判断せず、相違があればWebの管理画面で発行された値に合わせて3ファイルを修正してください。パスワードや認証コードの共有は不要です。[Googleの確認方法](https://support.google.com/adsense/answer/105516?hl=ja)
+2. 「アカウント → 設定 → アカウント情報」で、パブリッシャーIDの16桁が [準備したads.txtの2列目](../adsense/ads.txt) と一致するか確認します。このゲームでは既存のAdMobと同じ番号を照合済みです。アカウントを変更する際はWebの管理画面で発行された値に合わせて3ファイルを更新してください。パスワードや認証コードの共有は不要です。[Googleの確認方法](https://support.google.com/adsense/answer/105516?hl=ja)
 3. Webのサイト単位で申請します。ゲームのパス `/datacenter-shrimp/` を含むURLは申請に使えません。GoogleはPublic Suffix Listにあるプラットフォームのサブドメインをサイトとして扱い、同リストには `github.io` が含まれます。この組み合わせから、現在のホストでは `yukikunnova.github.io` が登録候補と判断しました。実際の受付可否・審査結果はGoogleの管理画面で確認してください。[登録できるサイト](https://support.google.com/adsense/answer/12170421?hl=ja) ・ [Public Suffix List](https://publicsuffix.org/list/public_suffix_list.dat) ・ [申込URLの形式](https://support.google.com/adsense/answer/2784438?hl=ja)
 4. サイト直下のトップページと確認方法を決めます。2026年12月29日の準備時点では、このホストの `/` と `/ads.txt` は404です。ゲームの配信用ブランチだけを更新しても、この2つのURLには反映されません。Googleはサイト全体を審査します。同じホストにある他の公開ページも対象になり得ます。[サイトをリンクする方法](https://support.google.com/adsense/answer/7584263?hl=ja)
 
@@ -22,7 +26,11 @@ Googleの管理画面でサイトを追加し、確認後に審査をリクエ�
 
 広告を有効にする前にAdSenseの「プライバシーとメッセージ」で配信地域に応じた同意管理を確認します。EEA・英国・スイスでのパーソナライズド広告にはGoogle認定のCMPが必要です。ゲーム側に置いた[プライバシー説明](https://yukikunnova.github.io/datacenter-shrimp/guide/privacy.html)と実際の配信設定、同意の変更方法、利用する事業者を合わせてください。[GoogleのCMP要件](https://support.google.com/adsense/answer/13554020?hl=ja) ・ [必須の開示事項](https://support.google.com/adsense/answer/1348695?hl=ja)
 
-以下は配信作業者向けです。環境変数はビルドを実行するプロセスに設定します。通常のビルドで広告が復活することはありません。
+以下は配信作業者向けです。環境変数はビルドを実行するプロセスに設定します。通常のビルドは確認タグも外すので、サイト確認中の更新には次のコマンドを使ってください。照合済みのメタタグからクライアントIDを読み込み、ads.txtの値と検査します。
+
+```sh
+ADSENSE_MODE=verify ADSENSE_CLIENT="$(sed -n 's/.*content="\(ca-pub-[0-9]*\)".*/\1/p' adsense/verification.html)" npm run build
+```
 
 | ADSENSE_MODE | 必要な値 | 結果 |
 | --- | --- | --- |
@@ -30,7 +38,7 @@ Googleの管理画面でサイトを追加し、確認後に審査をリクエ�
 | `verify` | `ADSENSE_CLIENT` | 照合済みの確認メタタグのみ |
 | `live` | `ADSENSE_CLIENT` と `ADSENSE_SLOT` | 確認タグと指定した3記事の手動広告枠 |
 
-`npm run build` で作った `dist/` だけを `gh-pages` に配信します。WebのIDと候補ファイルが不一致ならビルドは失敗します。この検査はGoogle側の本人確認・サイト審査の代わりにはなりません。既定の `off` へ戻してビルドし直せば、ゲーム側の配信を止められます。
+`npm run build` で作った `dist/` だけを `gh-pages` に配信します。WebのIDと準備したads.txtが不一致ならビルドは失敗します。この検査はGoogle側の本人確認・サイト審査の代わりにはなりません。既定の `off` へ戻してビルドし直せば、ゲーム側の配信を止められます。
 
 ## 表示場所
 
