@@ -1,0 +1,972 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#07091b" />
+    <title>生き物図鑑 100種｜エビデータセンター</title>
+    <meta
+      name="description"
+      content="ゲーム内の全100種類をドット絵付きで紹介。飼育数、売上、必要な熱と出荷回数を比較できます。"
+    />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="生き物図鑑 100種｜エビデータセンター" />
+    <meta
+      property="og:description"
+      content="ゲーム内の全100種類をドット絵付きで紹介。飼育数、売上、必要な熱と出荷回数を比較できます。"
+    />
+    <meta property="og:image" content="https://yukikunnova.github.io/datacenter-shrimp/preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://yukikunnova.github.io/datacenter-shrimp/guide/atlas.html" />
+    <link rel="icon" href="../shrimp.png" />
+  
+  <script type="module" crossorigin src="../assets/atlas-CrwAxvx-.js"></script>
+  <link rel="modulepreload" crossorigin href="../assets/modulepreload-polyfill-P2Xu9kJm.js">
+  <link rel="modulepreload" crossorigin href="../assets/navigation-Bmx5n8Pd.js">
+  <link rel="stylesheet" crossorigin href="../assets/navigation-Cj0nysf9.css">
+</head>
+  <body>
+    <a class="skip" href="#main">本文へ</a>
+ <header class="site-head"><div class="wrap">
+ <a class="logo" href="index.html"><img src="../shrimp.png" width="46" height="46" alt="">
+ <span>エビデータセンター<small>宇 宙 養 殖 ガ イ ド</small></span></a>
+ <a class="play" data-play href="../">▶ ゲームを開く</a>
+ </div></header>
+ <nav class="guide-nav wrap" aria-label="攻略記事"><a href="index.html" >遊び方</a><a href="contracts.html" >決算と契約</a><a href="automation.html" >飼育と自動化</a><a href="records.html" >完済への道</a><a href="atlas.html" aria-current="page">全100種の図鑑</a></nav>
+    <main id="main" class="wrap">
+      <section class="encyclopedia">
+        <p class="kicker">FIELD GUIDE　/　05　　実在種 50 ・ 空想種 50</p>
+        <h1>生き物図鑑 <span>100種</span></h1>
+        <p>
+          次の水槽を選ぶなら、必要な熱と通常売上を見比べてください。解放の条件は累計の出荷匹数ではなく、出荷済みの水槽何基分かで決まります。ここでは未解放の生き物も掲載しています。
+        </p>
+        <p class="caption">
+          温度、価格、数量はゲーム内の設定です。通常売上は1水槽分の原価・運送費を引く前の金額です。
+        </p>
+        <form id="find" hidden>
+          <label>名前で探す<input type="search" name="keyword" placeholder="例　えび" /></label>
+          <label
+            >種類<select name="type">
+              <option value="all">すべて</option>
+              <option value="real">実在種</option>
+              <option value="dream">空想種</option>
+            </select></label
+          >
+          <label
+            >並べ替え<select name="order">
+              <option value="id">解放順</option>
+              <option value="heat">必要な熱が少ない順</option>
+              <option value="value">通常売上が高い順</option>
+            </select></label
+          >
+          <button type="reset">条件をクリア</button>
+          <output id="count">100 / 100種</output>
+        </form>
+        <p id="empty" hidden>該当する生き物がいません。名前の一部で検索してみてください。</p>
+        <div id="species"><article class="specimen" data-kind="real" data-name="クルマエビ" data-heat="12" data-id="0" data-value="7400000">
+     <div class="eyebrow"><span>No.001</span><b>実在種</b></div>
+     <div class="life" style="background-position:0% 0%" aria-hidden="true"></div>
+     <h2>クルマエビ</h2><p>PCの排熱で育った、すべての始まり。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>27℃ ・ 12 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>740万円</dd></div>
+     <div><dt>解放</dt><dd>最初から</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="レッドビーシュリンプ" data-heat="13" data-id="1" data-value="9500000">
+     <div class="eyebrow"><span>No.002</span><b>実在種</b></div>
+     <div class="life" style="background-position:11.11111111111111% 0%" aria-hidden="true"></div>
+     <h2>レッドビーシュリンプ</h2><p>赤と白のしましまが自慢。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>24℃ ・ 13 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>950万円</dd></div>
+     <div><dt>解放</dt><dd>最初から</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="ゴールデンシュリンプ" data-heat="14" data-id="2" data-value="12100000">
+     <div class="eyebrow"><span>No.003</span><b>実在種</b></div>
+     <div class="life" style="background-position:22.22222222222222% 0%" aria-hidden="true"></div>
+     <h2>ゴールデンシュリンプ</h2><p>卵のように明るい黄色の体。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>26℃ ・ 14 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1,210万円</dd></div>
+     <div><dt>解放</dt><dd>最初から</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="メダカ" data-heat="8" data-id="3" data-value="4600000">
+     <div class="eyebrow"><span>No.004</span><b>実在種</b></div>
+     <div class="life" style="background-position:33.33333333333333% 0%" aria-hidden="true"></div>
+     <h2>メダカ</h2><p>群れで泳ぐ、小さな水槽の主役。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>22℃ ・ 8 kW</dd></div>
+     <div><dt>1水槽</dt><dd>10万匹</dd></div>
+     <div><dt>通常売上</dt><dd>460万円</dd></div>
+     <div><dt>解放</dt><dd>最初から</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="アカヒレ" data-heat="17" data-id="4" data-value="18500000">
+     <div class="eyebrow"><span>No.005</span><b>実在種</b></div>
+     <div class="life" style="background-position:44.44444444444444% 0%" aria-hidden="true"></div>
+     <h2>アカヒレ</h2><p>尾びれの赤は稼働ランプとおそろい。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>29℃ ・ 17 kW</dd></div>
+     <div><dt>1水槽</dt><dd>10万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1,850万円</dd></div>
+     <div><dt>解放</dt><dd>最初から</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="流星エビ" data-heat="14" data-id="5" data-value="9800000">
+     <div class="eyebrow"><span>No.006</span><b>空想種</b></div>
+     <div class="life" style="background-position:55.55555555555556% 0%" aria-hidden="true"></div>
+     <h2>流星エビ</h2><p>脱皮した殻が流れ星になる。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>31℃ ・ 14 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>980万円</dd></div>
+     <div><dt>解放</dt><dd>4回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="ラムネクラゲ" data-heat="15" data-id="6" data-value="12500000">
+     <div class="eyebrow"><span>No.007</span><b>空想種</b></div>
+     <div class="life" style="background-position:66.66666666666666% 0%" aria-hidden="true"></div>
+     <h2>ラムネクラゲ</h2><p>泡をひとつ吐くたびに小さく鳴る。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>28℃ ・ 15 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2.5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1,250万円</dd></div>
+     <div><dt>解放</dt><dd>4回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="月面ガニ" data-heat="16" data-id="7" data-value="15800000">
+     <div class="eyebrow"><span>No.008</span><b>空想種</b></div>
+     <div class="life" style="background-position:77.77777777777779% 0%" aria-hidden="true"></div>
+     <h2>月面ガニ</h2><p>月の裏で拾ったコインを隠し持つ。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>30℃ ・ 16 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1,580万円</dd></div>
+     <div><dt>解放</dt><dd>4回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="ホシクズダイ" data-heat="10" data-id="8" data-value="6100000">
+     <div class="eyebrow"><span>No.009</span><b>空想種</b></div>
+     <div class="life" style="background-position:88.88888888888889% 0%" aria-hidden="true"></div>
+     <h2>ホシクズダイ</h2><p>うろこに星座を描いて眠る。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>26℃ ・ 10 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>610万円</dd></div>
+     <div><dt>解放</dt><dd>4回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="ミニ太陽ウニ" data-heat="19" data-id="9" data-value="24000000">
+     <div class="eyebrow"><span>No.010</span><b>空想種</b></div>
+     <div class="life" style="background-position:100% 0%" aria-hidden="true"></div>
+     <h2>ミニ太陽ウニ</h2><p>日が沈むと水槽の朝が来る。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>33℃ ・ 19 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>2,400万円</dd></div>
+     <div><dt>解放</dt><dd>4回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="オニテナガエビ" data-heat="16" data-id="10" data-value="12800000">
+     <div class="eyebrow"><span>No.011</span><b>実在種</b></div>
+     <div class="life" style="background-position:0% 11.11111111111111%" aria-hidden="true"></div>
+     <h2>オニテナガエビ</h2><p>長い腕で向こうの餌まで引き寄せる。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>27℃ ・ 16 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1,280万円</dd></div>
+     <div><dt>解放</dt><dd>16回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="ザリガニ" data-heat="17" data-id="11" data-value="16300000">
+     <div class="eyebrow"><span>No.012</span><b>実在種</b></div>
+     <div class="life" style="background-position:11.11111111111111% 11.11111111111111%" aria-hidden="true"></div>
+     <h2>ザリガニ</h2><p>はさみを高く掲げて威嚇中。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>24℃ ・ 17 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1,630万円</dd></div>
+     <div><dt>解放</dt><dd>16回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="カクレクマノミ" data-heat="18" data-id="12" data-value="20400000">
+     <div class="eyebrow"><span>No.013</span><b>実在種</b></div>
+     <div class="life" style="background-position:22.22222222222222% 11.11111111111111%" aria-hidden="true"></div>
+     <h2>カクレクマノミ</h2><p>イソギンチャクの隙間がお気に入り。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>26℃ ・ 18 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>2,040万円</dd></div>
+     <div><dt>解放</dt><dd>16回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="ミズクラゲ" data-heat="12" data-id="13" data-value="8100000">
+     <div class="eyebrow"><span>No.014</span><b>実在種</b></div>
+     <div class="life" style="background-position:33.33333333333333% 11.11111111111111%" aria-hidden="true"></div>
+     <h2>ミズクラゲ</h2><p>傘の中に四つの花びら。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>22℃ ・ 12 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2.5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>810万円</dd></div>
+     <div><dt>解放</dt><dd>16回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="キンギョ" data-heat="21" data-id="14" data-value="30700000">
+     <div class="eyebrow"><span>No.015</span><b>実在種</b></div>
+     <div class="life" style="background-position:44.44444444444444% 11.11111111111111%" aria-hidden="true"></div>
+     <h2>キンギョ</h2><p>ひらひらと尾をなびかせる。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>29℃ ・ 21 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2.5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>3,070万円</dd></div>
+     <div><dt>解放</dt><dd>16回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="ネオンロブスター" data-heat="18" data-id="15" data-value="16500000">
+     <div class="eyebrow"><span>No.016</span><b>空想種</b></div>
+     <div class="life" style="background-position:55.55555555555556% 11.11111111111111%" aria-hidden="true"></div>
+     <h2>ネオンロブスター</h2><p>眠れない夜の街で看板の仕事をする。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>39℃ ・ 18 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1,650万円</dd></div>
+     <div><dt>解放</dt><dd>36回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="雲海マンタ" data-heat="19" data-id="16" data-value="20800000">
+     <div class="eyebrow"><span>No.017</span><b>空想種</b></div>
+     <div class="life" style="background-position:66.66666666666666% 11.11111111111111%" aria-hidden="true"></div>
+     <h2>雲海マンタ</h2><p>水から飛び出して雲の中を泳ぐ。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>36℃ ・ 19 kW</dd></div>
+     <div><dt>1水槽</dt><dd>1万匹</dd></div>
+     <div><dt>通常売上</dt><dd>2,080万円</dd></div>
+     <div><dt>解放</dt><dd>36回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="バター貝" data-heat="20" data-id="17" data-value="26000000">
+     <div class="eyebrow"><span>No.018</span><b>空想種</b></div>
+     <div class="life" style="background-position:77.77777777777779% 11.11111111111111%" aria-hidden="true"></div>
+     <h2>バター貝</h2><p>こんがりした香りで仲間を呼ぶ。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>38℃ ・ 20 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>2,600万円</dd></div>
+     <div><dt>解放</dt><dd>36回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="ホタルダコ" data-heat="14" data-id="18" data-value="10600000">
+     <div class="eyebrow"><span>No.019</span><b>空想種</b></div>
+     <div class="life" style="background-position:88.88888888888889% 11.11111111111111%" aria-hidden="true"></div>
+     <h2>ホタルダコ</h2><p>八本足の先は小さなランタン。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>34℃ ・ 14 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1,060万円</dd></div>
+     <div><dt>解放</dt><dd>36回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="コットンフグ" data-heat="23" data-id="19" data-value="38600000">
+     <div class="eyebrow"><span>No.020</span><b>空想種</b></div>
+     <div class="life" style="background-position:100% 11.11111111111111%" aria-hidden="true"></div>
+     <h2>コットンフグ</h2><p>膨らむたびに綿あめがとれる。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>41℃ ・ 23 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2万匹</dd></div>
+     <div><dt>通常売上</dt><dd>3,860万円</dd></div>
+     <div><dt>解放</dt><dd>36回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="マダコ" data-heat="20" data-id="20" data-value="20900000">
+     <div class="eyebrow"><span>No.021</span><b>実在種</b></div>
+     <div class="life" style="background-position:0% 22.22222222222222%" aria-hidden="true"></div>
+     <h2>マダコ</h2><p>器用な腕で瓶のふたを開ける。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>27℃ ・ 20 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2万匹</dd></div>
+     <div><dt>通常売上</dt><dd>2,090万円</dd></div>
+     <div><dt>解放</dt><dd>64回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="ニシキゴイ" data-heat="21" data-id="21" data-value="26100000">
+     <div class="eyebrow"><span>No.022</span><b>実在種</b></div>
+     <div class="life" style="background-position:11.11111111111111% 22.22222222222222%" aria-hidden="true"></div>
+     <h2>ニシキゴイ</h2><p>水面を横切る紅白の模様。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>24℃ ・ 21 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2.5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>2,610万円</dd></div>
+     <div><dt>解放</dt><dd>64回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="ニジマス" data-heat="22" data-id="22" data-value="32500000">
+     <div class="eyebrow"><span>No.023</span><b>実在種</b></div>
+     <div class="life" style="background-position:22.22222222222222% 22.22222222222222%" aria-hidden="true"></div>
+     <h2>ニジマス</h2><p>光の下で虹色の帯が見える。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>26℃ ・ 22 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>3,250万円</dd></div>
+     <div><dt>解放</dt><dd>64回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="イセエビ" data-heat="16" data-id="23" data-value="13500000">
+     <div class="eyebrow"><span>No.024</span><b>実在種</b></div>
+     <div class="life" style="background-position:33.33333333333333% 22.22222222222222%" aria-hidden="true"></div>
+     <h2>イセエビ</h2><p>立派なひげと頑丈なよろい。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>22℃ ・ 16 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1,350万円</dd></div>
+     <div><dt>解放</dt><dd>64回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="トラフグ" data-heat="25" data-id="24" data-value="48000000">
+     <div class="eyebrow"><span>No.025</span><b>実在種</b></div>
+     <div class="life" style="background-position:44.44444444444444% 22.22222222222222%" aria-hidden="true"></div>
+     <h2>トラフグ</h2><p>驚くとまん丸に変身する。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>29℃ ・ 25 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2万匹</dd></div>
+     <div><dt>通常売上</dt><dd>4,800万円</dd></div>
+     <div><dt>解放</dt><dd>64回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="銀河アジ" data-heat="22" data-id="25" data-value="26100000">
+     <div class="eyebrow"><span>No.026</span><b>空想種</b></div>
+     <div class="life" style="background-position:55.55555555555556% 22.22222222222222%" aria-hidden="true"></div>
+     <h2>銀河アジ</h2><p>群れは渦を巻く銀河そっくり。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>47℃ ・ 22 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>2,610万円</dd></div>
+     <div><dt>解放</dt><dd>100回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="ショートケーキウミウシ" data-heat="23" data-id="26" data-value="32400000">
+     <div class="eyebrow"><span>No.027</span><b>空想種</b></div>
+     <div class="life" style="background-position:66.66666666666666% 22.22222222222222%" aria-hidden="true"></div>
+     <h2>ショートケーキウミウシ</h2><p>背中のいちごは取っても生えてくる。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>44℃ ・ 23 kW</dd></div>
+     <div><dt>1水槽</dt><dd>10万匹</dd></div>
+     <div><dt>通常売上</dt><dd>3,240万円</dd></div>
+     <div><dt>解放</dt><dd>100回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="火星イカ" data-heat="24" data-id="27" data-value="40100000">
+     <div class="eyebrow"><span>No.028</span><b>空想種</b></div>
+     <div class="life" style="background-position:77.77777777777779% 22.22222222222222%" aria-hidden="true"></div>
+     <h2>火星イカ</h2><p>赤い砂の海では透明になる。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>46℃ ・ 24 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2.5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>4,010万円</dd></div>
+     <div><dt>解放</dt><dd>100回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="アンテナエビ" data-heat="18" data-id="28" data-value="17000000">
+     <div class="eyebrow"><span>No.029</span><b>空想種</b></div>
+     <div class="life" style="background-position:88.88888888888889% 22.22222222222222%" aria-hidden="true"></div>
+     <h2>アンテナエビ</h2><p>ひげで隣の星のラジオが聴ける。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>42℃ ・ 18 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1,700万円</dd></div>
+     <div><dt>解放</dt><dd>100回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="ワープウナギ" data-heat="27" data-id="29" data-value="58800000">
+     <div class="eyebrow"><span>No.030</span><b>空想種</b></div>
+     <div class="life" style="background-position:100% 22.22222222222222%" aria-hidden="true"></div>
+     <h2>ワープウナギ</h2><p>頭と尾を別の次元に出せる。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>49℃ ・ 27 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2.5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>5,880万円</dd></div>
+     <div><dt>解放</dt><dd>100回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="ズワイガニ" data-heat="24" data-id="30" data-value="32100000">
+     <div class="eyebrow"><span>No.031</span><b>実在種</b></div>
+     <div class="life" style="background-position:0% 33.33333333333333%" aria-hidden="true"></div>
+     <h2>ズワイガニ</h2><p>細く長い脚で海底を歩く。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>27℃ ・ 24 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2万匹</dd></div>
+     <div><dt>通常売上</dt><dd>3,210万円</dd></div>
+     <div><dt>解放</dt><dd>144回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="コウイカ" data-heat="25" data-id="31" data-value="39600000">
+     <div class="eyebrow"><span>No.032</span><b>実在種</b></div>
+     <div class="life" style="background-position:11.11111111111111% 33.33333333333333%" aria-hidden="true"></div>
+     <h2>コウイカ</h2><p>体の模様をあっという間に切り替える。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>24℃ ・ 25 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2.5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>3,960万円</dd></div>
+     <div><dt>解放</dt><dd>144回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="ホタテガイ" data-heat="26" data-id="32" data-value="48800000">
+     <div class="eyebrow"><span>No.033</span><b>実在種</b></div>
+     <div class="life" style="background-position:22.22222222222222% 33.33333333333333%" aria-hidden="true"></div>
+     <h2>ホタテガイ</h2><p>殻をぱくぱく開けて泳げる。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>26℃ ・ 26 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>4,880万円</dd></div>
+     <div><dt>解放</dt><dd>144回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="ウーパールーパー" data-heat="20" data-id="33" data-value="21100000">
+     <div class="eyebrow"><span>No.034</span><b>実在種</b></div>
+     <div class="life" style="background-position:33.33333333333333% 33.33333333333333%" aria-hidden="true"></div>
+     <h2>ウーパールーパー</h2><p>ふさふさのえらと、にっこり顔。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>22℃ ・ 20 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>2,110万円</dd></div>
+     <div><dt>解放</dt><dd>144回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="マダイ" data-heat="29" data-id="34" data-value="71200000">
+     <div class="eyebrow"><span>No.035</span><b>実在種</b></div>
+     <div class="life" style="background-position:44.44444444444444% 33.33333333333333%" aria-hidden="true"></div>
+     <h2>マダイ</h2><p>晴れの日に呼ばれるごちそう。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>29℃ ・ 29 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>7,120万円</dd></div>
+     <div><dt>解放</dt><dd>144回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="キーボードエイ" data-heat="26" data-id="35" data-value="39000000">
+     <div class="eyebrow"><span>No.036</span><b>空想種</b></div>
+     <div class="life" style="background-position:55.55555555555556% 33.33333333333333%" aria-hidden="true"></div>
+     <h2>キーボードエイ</h2><p>ひれの上で文字が打てる。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>55℃ ・ 26 kW</dd></div>
+     <div><dt>1水槽</dt><dd>1万匹</dd></div>
+     <div><dt>通常売上</dt><dd>3,900万円</dd></div>
+     <div><dt>解放</dt><dd>196回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="ゼリーアンコウ" data-heat="27" data-id="36" data-value="47900000">
+     <div class="eyebrow"><span>No.037</span><b>空想種</b></div>
+     <div class="life" style="background-position:66.66666666666666% 33.33333333333333%" aria-hidden="true"></div>
+     <h2>ゼリーアンコウ</h2><p>餌のふりをした明かりは桃味。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>52℃ ・ 27 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2万匹</dd></div>
+     <div><dt>通常売上</dt><dd>4,790万円</dd></div>
+     <div><dt>解放</dt><dd>196回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="アメジストガニ" data-heat="28" data-id="37" data-value="58800000">
+     <div class="eyebrow"><span>No.038</span><b>空想種</b></div>
+     <div class="life" style="background-position:77.77777777777779% 33.33333333333333%" aria-hidden="true"></div>
+     <h2>アメジストガニ</h2><p>脱皮したばかりの殻は宝石になる。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>54℃ ・ 28 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2万匹</dd></div>
+     <div><dt>通常売上</dt><dd>5,880万円</dd></div>
+     <div><dt>解放</dt><dd>196回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="氷河クリオネ" data-heat="22" data-id="38" data-value="25800000">
+     <div class="eyebrow"><span>No.039</span><b>空想種</b></div>
+     <div class="life" style="background-position:88.88888888888889% 33.33333333333333%" aria-hidden="true"></div>
+     <h2>氷河クリオネ</h2><p>溶ける氷を追いかけて旅をする。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>50℃ ・ 22 kW</dd></div>
+     <div><dt>1水槽</dt><dd>10万匹</dd></div>
+     <div><dt>通常売上</dt><dd>2,580万円</dd></div>
+     <div><dt>解放</dt><dd>196回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="電波クラゲ" data-heat="31" data-id="39" data-value="85200000">
+     <div class="eyebrow"><span>No.040</span><b>空想種</b></div>
+     <div class="life" style="background-position:100% 33.33333333333333%" aria-hidden="true"></div>
+     <h2>電波クラゲ</h2><p>触手の本数が多いほど電波が強い。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>57℃ ・ 31 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2.5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>8,520万円</dd></div>
+     <div><dt>解放</dt><dd>196回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="ホタルイカ" data-heat="28" data-id="40" data-value="46900000">
+     <div class="eyebrow"><span>No.041</span><b>実在種</b></div>
+     <div class="life" style="background-position:0% 44.44444444444444%" aria-hidden="true"></div>
+     <h2>ホタルイカ</h2><p>暗い海で青い光を放つ。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>27℃ ・ 28 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2.5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>4,690万円</dd></div>
+     <div><dt>解放</dt><dd>256回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="ウナギ" data-heat="29" data-id="41" data-value="57300000">
+     <div class="eyebrow"><span>No.042</span><b>実在種</b></div>
+     <div class="life" style="background-position:11.11111111111111% 44.44444444444444%" aria-hidden="true"></div>
+     <h2>ウナギ</h2><p>遠い海から川を目指す旅人。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>24℃ ・ 29 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2.5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>5,730万円</dd></div>
+     <div><dt>解放</dt><dd>256回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="ナンヨウハギ" data-heat="30" data-id="42" data-value="70100000">
+     <div class="eyebrow"><span>No.043</span><b>実在種</b></div>
+     <div class="life" style="background-position:22.22222222222222% 44.44444444444444%" aria-hidden="true"></div>
+     <h2>ナンヨウハギ</h2><p>青い体にレモン色の尾びれ。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>26℃ ・ 30 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>7,010万円</dd></div>
+     <div><dt>解放</dt><dd>256回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="ヤドカリ" data-heat="24" data-id="43" data-value="31200000">
+     <div class="eyebrow"><span>No.044</span><b>実在種</b></div>
+     <div class="life" style="background-position:33.33333333333333% 44.44444444444444%" aria-hidden="true"></div>
+     <h2>ヤドカリ</h2><p>体が育つとおうちをお引っ越し。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>22℃ ・ 24 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>3,120万円</dd></div>
+     <div><dt>解放</dt><dd>256回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="バフンウニ" data-heat="33" data-id="44" data-value="100900000">
+     <div class="eyebrow"><span>No.045</span><b>実在種</b></div>
+     <div class="life" style="background-position:44.44444444444444% 44.44444444444444%" aria-hidden="true"></div>
+     <h2>バフンウニ</h2><p>短いとげに覆われた海底の住人。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>29℃ ・ 33 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1億90万円</dd></div>
+     <div><dt>解放</dt><dd>256回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="どら焼きフグ" data-heat="30" data-id="45" data-value="55800000">
+     <div class="eyebrow"><span>No.046</span><b>空想種</b></div>
+     <div class="life" style="background-position:55.55555555555556% 44.44444444444444%" aria-hidden="true"></div>
+     <h2>どら焼きフグ</h2><p>背中はふわふわ、お腹はあんこ。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>63℃ ・ 30 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2万匹</dd></div>
+     <div><dt>通常売上</dt><dd>5,580万円</dd></div>
+     <div><dt>解放</dt><dd>324回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="CPUタコ" data-heat="31" data-id="46" data-value="67900000">
+     <div class="eyebrow"><span>No.047</span><b>空想種</b></div>
+     <div class="life" style="background-position:66.66666666666666% 44.44444444444444%" aria-hidden="true"></div>
+     <h2>CPUタコ</h2><p>八つの計算を同時にこなす。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>60℃ ・ 31 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2万匹</dd></div>
+     <div><dt>通常売上</dt><dd>6,790万円</dd></div>
+     <div><dt>解放</dt><dd>324回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="木星サメ" data-heat="32" data-id="47" data-value="82700000">
+     <div class="eyebrow"><span>No.048</span><b>空想種</b></div>
+     <div class="life" style="background-position:77.77777777777779% 44.44444444444444%" aria-hidden="true"></div>
+     <h2>木星サメ</h2><p>大きな嵐を背負っている。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>62℃ ・ 32 kW</dd></div>
+     <div><dt>1水槽</dt><dd>1万匹</dd></div>
+     <div><dt>通常売上</dt><dd>8,270万円</dd></div>
+     <div><dt>解放</dt><dd>324回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="ハナビエビ" data-heat="26" data-id="48" data-value="37400000">
+     <div class="eyebrow"><span>No.049</span><b>空想種</b></div>
+     <div class="life" style="background-position:88.88888888888889% 44.44444444444444%" aria-hidden="true"></div>
+     <h2>ハナビエビ</h2><p>跳ねた水滴が大輪の花火になる。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>58℃ ・ 26 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>3,740万円</dd></div>
+     <div><dt>解放</dt><dd>324回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="真夜中クジラ" data-heat="35" data-id="49" data-value="118500000">
+     <div class="eyebrow"><span>No.050</span><b>空想種</b></div>
+     <div class="life" style="background-position:100% 44.44444444444444%" aria-hidden="true"></div>
+     <h2>真夜中クジラ</h2><p>星が寝静まる頃にだけ歌う。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>65℃ ・ 35 kW</dd></div>
+     <div><dt>1水槽</dt><dd>1万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1億1,850万円</dd></div>
+     <div><dt>解放</dt><dd>324回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="タツノオトシゴ" data-heat="32" data-id="50" data-value="65800000">
+     <div class="eyebrow"><span>No.051</span><b>実在種</b></div>
+     <div class="life" style="background-position:0% 55.55555555555556%" aria-hidden="true"></div>
+     <h2>タツノオトシゴ</h2><p>尾を巻いて海藻につかまる。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>27℃ ・ 32 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>6,580万円</dd></div>
+     <div><dt>解放</dt><dd>400回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="チンアナゴ" data-heat="33" data-id="51" data-value="79800000">
+     <div class="eyebrow"><span>No.052</span><b>実在種</b></div>
+     <div class="life" style="background-position:11.11111111111111% 55.55555555555556%" aria-hidden="true"></div>
+     <h2>チンアナゴ</h2><p>砂の中から顔を出してゆらゆら。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>24℃ ・ 33 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2.5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>7,980万円</dd></div>
+     <div><dt>解放</dt><dd>400回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="アオウミウシ" data-heat="34" data-id="52" data-value="96800000">
+     <div class="eyebrow"><span>No.053</span><b>実在種</b></div>
+     <div class="life" style="background-position:22.22222222222222% 55.55555555555556%" aria-hidden="true"></div>
+     <h2>アオウミウシ</h2><p>鮮やかな青に黄色のふちどり。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>26℃ ・ 34 kW</dd></div>
+     <div><dt>1水槽</dt><dd>10万匹</dd></div>
+     <div><dt>通常売上</dt><dd>9,680万円</dd></div>
+     <div><dt>解放</dt><dd>400回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="クロマグロ" data-heat="28" data-id="53" data-value="44300000">
+     <div class="eyebrow"><span>No.054</span><b>実在種</b></div>
+     <div class="life" style="background-position:33.33333333333333% 55.55555555555556%" aria-hidden="true"></div>
+     <h2>クロマグロ</h2><p>大海原を休まず泳ぎ続ける。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>22℃ ・ 28 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>4,430万円</dd></div>
+     <div><dt>解放</dt><dd>400回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="エイラクブカ" data-heat="37" data-id="54" data-value="137900000">
+     <div class="eyebrow"><span>No.055</span><b>実在種</b></div>
+     <div class="life" style="background-position:44.44444444444444% 55.55555555555556%" aria-hidden="true"></div>
+     <h2>エイラクブカ</h2><p>すらりと長い尾の小さなサメ。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>29℃ ・ 37 kW</dd></div>
+     <div><dt>1水槽</dt><dd>1万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1億3,790万円</dd></div>
+     <div><dt>解放</dt><dd>400回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="ソーダコイ" data-heat="34" data-id="55" data-value="76900000">
+     <div class="eyebrow"><span>No.056</span><b>空想種</b></div>
+     <div class="life" style="background-position:55.55555555555556% 55.55555555555556%" aria-hidden="true"></div>
+     <h2>ソーダコイ</h2><p>水槽いっぱいにしゅわしゅわの泡。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>71℃ ・ 34 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2.5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>7,690万円</dd></div>
+     <div><dt>解放</dt><dd>484回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="雷鳴ロブスター" data-heat="35" data-id="56" data-value="92900000">
+     <div class="eyebrow"><span>No.057</span><b>空想種</b></div>
+     <div class="life" style="background-position:66.66666666666666% 55.55555555555556%" aria-hidden="true"></div>
+     <h2>雷鳴ロブスター</h2><p>大きなはさみで雷を受け止める。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>68℃ ・ 35 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2万匹</dd></div>
+     <div><dt>通常売上</dt><dd>9,290万円</dd></div>
+     <div><dt>解放</dt><dd>484回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="シリコンガイ" data-heat="36" data-id="57" data-value="112400000">
+     <div class="eyebrow"><span>No.058</span><b>空想種</b></div>
+     <div class="life" style="background-position:77.77777777777779% 55.55555555555556%" aria-hidden="true"></div>
+     <h2>シリコンガイ</h2><p>千年に一度、真珠のメモリを作る。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>70℃ ・ 36 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1億1,240万円</dd></div>
+     <div><dt>解放</dt><dd>484回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="フレアドラゴン" data-heat="30" data-id="58" data-value="52000000">
+     <div class="eyebrow"><span>No.059</span><b>空想種</b></div>
+     <div class="life" style="background-position:88.88888888888889% 55.55555555555556%" aria-hidden="true"></div>
+     <h2>フレアドラゴン</h2><p>太陽の炎を吸って育つ竜の子。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>66℃ ・ 30 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>5,200万円</dd></div>
+     <div><dt>解放</dt><dd>484回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="金平糖ヒトデ" data-heat="39" data-id="59" data-value="159400000">
+     <div class="eyebrow"><span>No.060</span><b>空想種</b></div>
+     <div class="life" style="background-position:100% 55.55555555555556%" aria-hidden="true"></div>
+     <h2>金平糖ヒトデ</h2><p>甘い角がひとつずつ増えていく。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>73℃ ・ 39 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2.5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1億5,940万円</dd></div>
+     <div><dt>解放</dt><dd>484回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="シロナガスクジラ" data-heat="36" data-id="60" data-value="89200000">
+     <div class="eyebrow"><span>No.061</span><b>実在種</b></div>
+     <div class="life" style="background-position:0% 66.66666666666666%" aria-hidden="true"></div>
+     <h2>シロナガスクジラ</h2><p>大きな心臓を持つ海の巨人。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>27℃ ・ 36 kW</dd></div>
+     <div><dt>1水槽</dt><dd>1万匹</dd></div>
+     <div><dt>通常売上</dt><dd>8,920万円</dd></div>
+     <div><dt>解放</dt><dd>576回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="ジンベエザメ" data-heat="37" data-id="61" data-value="107400000">
+     <div class="eyebrow"><span>No.062</span><b>実在種</b></div>
+     <div class="life" style="background-position:11.11111111111111% 66.66666666666666%" aria-hidden="true"></div>
+     <h2>ジンベエザメ</h2><p>星空のような白い水玉模様。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>24℃ ・ 37 kW</dd></div>
+     <div><dt>1水槽</dt><dd>1万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1億740万円</dd></div>
+     <div><dt>解放</dt><dd>576回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="リュウグウノツカイ" data-heat="38" data-id="62" data-value="129600000">
+     <div class="eyebrow"><span>No.063</span><b>実在種</b></div>
+     <div class="life" style="background-position:22.22222222222222% 66.66666666666666%" aria-hidden="true"></div>
+     <h2>リュウグウノツカイ</h2><p>銀色の長い体に赤いたてがみ。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>26℃ ・ 38 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2.5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1億2,960万円</dd></div>
+     <div><dt>解放</dt><dd>576回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="クリオネ" data-heat="32" data-id="63" data-value="60600000">
+     <div class="eyebrow"><span>No.064</span><b>実在種</b></div>
+     <div class="life" style="background-position:33.33333333333333% 66.66666666666666%" aria-hidden="true"></div>
+     <h2>クリオネ</h2><p>翼のような足で海を舞う。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>22℃ ・ 32 kW</dd></div>
+     <div><dt>1水槽</dt><dd>10万匹</dd></div>
+     <div><dt>通常売上</dt><dd>6,060万円</dd></div>
+     <div><dt>解放</dt><dd>576回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="オニイトマキエイ" data-heat="41" data-id="64" data-value="182900000">
+     <div class="eyebrow"><span>No.065</span><b>実在種</b></div>
+     <div class="life" style="background-position:44.44444444444444% 66.66666666666666%" aria-hidden="true"></div>
+     <h2>オニイトマキエイ</h2><p>大きなひれで海を飛ぶ。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>29℃ ・ 41 kW</dd></div>
+     <div><dt>1水槽</dt><dd>1万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1億8,290万円</dd></div>
+     <div><dt>解放</dt><dd>576回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="キャッシュガニ" data-heat="38" data-id="65" data-value="102800000">
+     <div class="eyebrow"><span>No.066</span><b>空想種</b></div>
+     <div class="life" style="background-position:55.55555555555556% 66.66666666666666%" aria-hidden="true"></div>
+     <h2>キャッシュガニ</h2><p>昨日の餌の味を覚えている。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>79℃ ・ 38 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1億280万円</dd></div>
+     <div><dt>解放</dt><dd>676回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="水星オオサンショウウオ" data-heat="39" data-id="66" data-value="123300000">
+     <div class="eyebrow"><span>No.067</span><b>空想種</b></div>
+     <div class="life" style="background-position:66.66666666666666% 66.66666666666666%" aria-hidden="true"></div>
+     <h2>水星オオサンショウウオ</h2><p>お湯で眠って氷で目覚める。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>76℃ ・ 39 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1億2,330万円</dd></div>
+     <div><dt>解放</dt><dd>676回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="ダイヤモンドウニ" data-heat="40" data-id="67" data-value="148400000">
+     <div class="eyebrow"><span>No.068</span><b>空想種</b></div>
+     <div class="life" style="background-position:77.77777777777779% 66.66666666666666%" aria-hidden="true"></div>
+     <h2>ダイヤモンドウニ</h2><p>とげでガラスに絵を描く芸術家。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>78℃ ・ 40 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1億4,840万円</dd></div>
+     <div><dt>解放</dt><dd>676回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="ソーラーフィッシュ" data-heat="34" data-id="68" data-value="70100000">
+     <div class="eyebrow"><span>No.069</span><b>空想種</b></div>
+     <div class="life" style="background-position:88.88888888888889% 66.66666666666666%" aria-hidden="true"></div>
+     <h2>ソーラーフィッシュ</h2><p>昼間にためた光で夜を照らす。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>74℃ ・ 34 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>7,010万円</dd></div>
+     <div><dt>解放</dt><dd>676回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="クロックエビ" data-heat="43" data-id="69" data-value="208600000">
+     <div class="eyebrow"><span>No.070</span><b>空想種</b></div>
+     <div class="life" style="background-position:100% 66.66666666666666%" aria-hidden="true"></div>
+     <h2>クロックエビ</h2><p>ひげの動きは原子時計より正確。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>81℃ ・ 43 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>2億860万円</dd></div>
+     <div><dt>解放</dt><dd>676回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="ラッコ" data-heat="40" data-id="70" data-value="117700000">
+     <div class="eyebrow"><span>No.071</span><b>実在種</b></div>
+     <div class="life" style="background-position:0% 77.77777777777779%" aria-hidden="true"></div>
+     <h2>ラッコ</h2><p>大切な石を肌身離さず持ち歩く。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>27℃ ・ 40 kW</dd></div>
+     <div><dt>1水槽</dt><dd>1万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1億1,770万円</dd></div>
+     <div><dt>解放</dt><dd>784回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="コウテイペンギン" data-heat="41" data-id="71" data-value="140800000">
+     <div class="eyebrow"><span>No.072</span><b>実在種</b></div>
+     <div class="life" style="background-position:11.11111111111111% 77.77777777777779%" aria-hidden="true"></div>
+     <h2>コウテイペンギン</h2><p>寒さに強い南極のスイマー。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>24℃ ・ 41 kW</dd></div>
+     <div><dt>1水槽</dt><dd>1万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1億4,080万円</dd></div>
+     <div><dt>解放</dt><dd>784回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="ハンドウイルカ" data-heat="42" data-id="72" data-value="168900000">
+     <div class="eyebrow"><span>No.073</span><b>実在種</b></div>
+     <div class="life" style="background-position:22.22222222222222% 77.77777777777779%" aria-hidden="true"></div>
+     <h2>ハンドウイルカ</h2><p>仲間と息を合わせてジャンプ。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>26℃ ・ 42 kW</dd></div>
+     <div><dt>1水槽</dt><dd>1万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1億6,890万円</dd></div>
+     <div><dt>解放</dt><dd>784回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="アオウミガメ" data-heat="36" data-id="73" data-value="80600000">
+     <div class="eyebrow"><span>No.074</span><b>実在種</b></div>
+     <div class="life" style="background-position:33.33333333333333% 77.77777777777779%" aria-hidden="true"></div>
+     <h2>アオウミガメ</h2><p>海草を食べてのんびりと泳ぐ。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>22℃ ・ 36 kW</dd></div>
+     <div><dt>1水槽</dt><dd>1万匹</dd></div>
+     <div><dt>通常売上</dt><dd>8,060万円</dd></div>
+     <div><dt>解放</dt><dd>784回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="オニヒトデ" data-heat="45" data-id="74" data-value="236500000">
+     <div class="eyebrow"><span>No.075</span><b>実在種</b></div>
+     <div class="life" style="background-position:44.44444444444444% 77.77777777777779%" aria-hidden="true"></div>
+     <h2>オニヒトデ</h2><p>鋭いとげとたくさんの腕。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>29℃ ・ 45 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2.5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>2億3,650万円</dd></div>
+     <div><dt>解放</dt><dd>784回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="風船クジラ" data-heat="42" data-id="75" data-value="134000000">
+     <div class="eyebrow"><span>No.076</span><b>空想種</b></div>
+     <div class="life" style="background-position:55.55555555555556% 77.77777777777779%" aria-hidden="true"></div>
+     <h2>風船クジラ</h2><p>空気を吸いすぎると天井に浮く。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>87℃ ・ 42 kW</dd></div>
+     <div><dt>1水槽</dt><dd>1万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1億3,400万円</dd></div>
+     <div><dt>解放</dt><dd>900回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="夜桜イカ" data-heat="43" data-id="76" data-value="159800000">
+     <div class="eyebrow"><span>No.077</span><b>空想種</b></div>
+     <div class="life" style="background-position:66.66666666666666% 77.77777777777779%" aria-hidden="true"></div>
+     <h2>夜桜イカ</h2><p>墨の代わりに桜吹雪を吐く。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>84℃ ・ 43 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2.5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1億5,980万円</dd></div>
+     <div><dt>解放</dt><dd>900回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="宝箱ガメ" data-heat="44" data-id="77" data-value="191300000">
+     <div class="eyebrow"><span>No.078</span><b>空想種</b></div>
+     <div class="life" style="background-position:77.77777777777779% 77.77777777777779%" aria-hidden="true"></div>
+     <h2>宝箱ガメ</h2><p>千歩歩くたびにふたが開く。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>86℃ ・ 44 kW</dd></div>
+     <div><dt>1水槽</dt><dd>1万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1億9,130万円</dd></div>
+     <div><dt>解放</dt><dd>900回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="虹色メンダコ" data-heat="38" data-id="78" data-value="92100000">
+     <div class="eyebrow"><span>No.079</span><b>空想種</b></div>
+     <div class="life" style="background-position:88.88888888888889% 77.77777777777779%" aria-hidden="true"></div>
+     <h2>虹色メンダコ</h2><p>気持ちが七色に透けて見える。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>82℃ ・ 38 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2万匹</dd></div>
+     <div><dt>通常売上</dt><dd>9,210万円</dd></div>
+     <div><dt>解放</dt><dd>900回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="プリンペンギン" data-heat="47" data-id="79" data-value="266800000">
+     <div class="eyebrow"><span>No.080</span><b>空想種</b></div>
+     <div class="life" style="background-position:100% 77.77777777777779%" aria-hidden="true"></div>
+     <h2>プリンペンギン</h2><p>歩くとお腹がぷるぷる揺れる。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>89℃ ・ 47 kW</dd></div>
+     <div><dt>1水槽</dt><dd>1万匹</dd></div>
+     <div><dt>通常売上</dt><dd>2億6,680万円</dd></div>
+     <div><dt>解放</dt><dd>900回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="シーラカンス" data-heat="44" data-id="80" data-value="151800000">
+     <div class="eyebrow"><span>No.081</span><b>実在種</b></div>
+     <div class="life" style="background-position:0% 88.88888888888889%" aria-hidden="true"></div>
+     <h2>シーラカンス</h2><p>深い海を泳ぐ古代の面影。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>27℃ ・ 44 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1億5,180万円</dd></div>
+     <div><dt>解放</dt><dd>1,024回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="ミツクリザメ" data-heat="45" data-id="81" data-value="180500000">
+     <div class="eyebrow"><span>No.082</span><b>実在種</b></div>
+     <div class="life" style="background-position:11.11111111111111% 88.88888888888889%" aria-hidden="true"></div>
+     <h2>ミツクリザメ</h2><p>長い鼻先と飛び出すあご。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>24℃ ・ 45 kW</dd></div>
+     <div><dt>1水槽</dt><dd>1万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1億8,050万円</dd></div>
+     <div><dt>解放</dt><dd>1,024回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="メンダコ" data-heat="46" data-id="82" data-value="215500000">
+     <div class="eyebrow"><span>No.083</span><b>実在種</b></div>
+     <div class="life" style="background-position:22.22222222222222% 88.88888888888889%" aria-hidden="true"></div>
+     <h2>メンダコ</h2><p>耳のようなひれをぱたぱた。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>26℃ ・ 46 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2万匹</dd></div>
+     <div><dt>通常売上</dt><dd>2億1,550万円</dd></div>
+     <div><dt>解放</dt><dd>1,024回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="チョウチンアンコウ" data-heat="40" data-id="83" data-value="104700000">
+     <div class="eyebrow"><span>No.084</span><b>実在種</b></div>
+     <div class="life" style="background-position:33.33333333333333% 88.88888888888889%" aria-hidden="true"></div>
+     <h2>チョウチンアンコウ</h2><p>暗闇で揺れる小さな明かり。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>22℃ ・ 40 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1億470万円</dd></div>
+     <div><dt>解放</dt><dd>1,024回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="ダイオウイカ" data-heat="49" data-id="84" data-value="299500000">
+     <div class="eyebrow"><span>No.085</span><b>実在種</b></div>
+     <div class="life" style="background-position:44.44444444444444% 88.88888888888889%" aria-hidden="true"></div>
+     <h2>ダイオウイカ</h2><p>暗い深海を見渡す巨大な目。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>29℃ ・ 49 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2.5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>2億9,950万円</dd></div>
+     <div><dt>解放</dt><dd>1,024回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="ブラックホール貝" data-heat="46" data-id="85" data-value="171000000">
+     <div class="eyebrow"><span>No.086</span><b>空想種</b></div>
+     <div class="life" style="background-position:55.55555555555556% 88.88888888888889%" aria-hidden="true"></div>
+     <h2>ブラックホール貝</h2><p>ふたを開けると光まで吸い込む。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>95℃ ・ 46 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1億7,100万円</dd></div>
+     <div><dt>解放</dt><dd>1,156回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="土星ラッコ" data-heat="47" data-id="86" data-value="202800000">
+     <div class="eyebrow"><span>No.087</span><b>空想種</b></div>
+     <div class="life" style="background-position:66.66666666666666% 88.88888888888889%" aria-hidden="true"></div>
+     <h2>土星ラッコ</h2><p>氷の輪っかを回して遊ぶ。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>92℃ ・ 47 kW</dd></div>
+     <div><dt>1水槽</dt><dd>1万匹</dd></div>
+     <div><dt>通常売上</dt><dd>2億280万円</dd></div>
+     <div><dt>解放</dt><dd>1,156回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="オーロラウナギ" data-heat="48" data-id="87" data-value="241700000">
+     <div class="eyebrow"><span>No.088</span><b>空想種</b></div>
+     <div class="life" style="background-position:77.77777777777779% 88.88888888888889%" aria-hidden="true"></div>
+     <h2>オーロラウナギ</h2><p>泳いだあとに光の幕が残る。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>94℃ ・ 48 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2.5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>2億4,170万円</dd></div>
+     <div><dt>解放</dt><dd>1,156回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="彗星ザメ" data-heat="42" data-id="88" data-value="118300000">
+     <div class="eyebrow"><span>No.089</span><b>空想種</b></div>
+     <div class="life" style="background-position:88.88888888888889% 88.88888888888889%" aria-hidden="true"></div>
+     <h2>彗星ザメ</h2><p>背びれから氷の粒をまき散らす。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>90℃ ・ 42 kW</dd></div>
+     <div><dt>1水槽</dt><dd>1万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1億1,830万円</dd></div>
+     <div><dt>解放</dt><dd>1,156回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="超新星ヒトデ" data-heat="51" data-id="89" data-value="334700000">
+     <div class="eyebrow"><span>No.090</span><b>空想種</b></div>
+     <div class="life" style="background-position:100% 88.88888888888889%" aria-hidden="true"></div>
+     <h2>超新星ヒトデ</h2><p>散らばった腕から小さな星が生まれる。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>97℃ ・ 51 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2.5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>3億3,470万円</dd></div>
+     <div><dt>解放</dt><dd>1,156回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="タカアシガニ" data-heat="48" data-id="90" data-value="191900000">
+     <div class="eyebrow"><span>No.091</span><b>実在種</b></div>
+     <div class="life" style="background-position:0% 100%" aria-hidden="true"></div>
+     <h2>タカアシガニ</h2><p>とても長い脚が自慢の大ガニ。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>27℃ ・ 48 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1億9,190万円</dd></div>
+     <div><dt>解放</dt><dd>1,296回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="オウムガイ" data-heat="49" data-id="91" data-value="227000000">
+     <div class="eyebrow"><span>No.092</span><b>実在種</b></div>
+     <div class="life" style="background-position:11.11111111111111% 100%" aria-hidden="true"></div>
+     <h2>オウムガイ</h2><p>くるくる渦巻く殻で浮力を調整。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>24℃ ・ 49 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>2億2,700万円</dd></div>
+     <div><dt>解放</dt><dd>1,296回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="マッコウクジラ" data-heat="50" data-id="92" data-value="269900000">
+     <div class="eyebrow"><span>No.093</span><b>実在種</b></div>
+     <div class="life" style="background-position:22.22222222222222% 100%" aria-hidden="true"></div>
+     <h2>マッコウクジラ</h2><p>深く深く潜ってイカを探す。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>26℃ ・ 50 kW</dd></div>
+     <div><dt>1水槽</dt><dd>1万匹</dd></div>
+     <div><dt>通常売上</dt><dd>2億6,990万円</dd></div>
+     <div><dt>解放</dt><dd>1,296回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="ダイオウグソクムシ" data-heat="44" data-id="93" data-value="133100000">
+     <div class="eyebrow"><span>No.094</span><b>実在種</b></div>
+     <div class="life" style="background-position:33.33333333333333% 100%" aria-hidden="true"></div>
+     <h2>ダイオウグソクムシ</h2><p>海の底の頼れる掃除屋さん。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>22℃ ・ 44 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1億3,310万円</dd></div>
+     <div><dt>解放</dt><dd>1,296回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="real" data-name="ラブカ" data-heat="53" data-id="94" data-value="372500000">
+     <div class="eyebrow"><span>No.095</span><b>実在種</b></div>
+     <div class="life" style="background-position:44.44444444444444% 100%" aria-hidden="true"></div>
+     <h2>ラブカ</h2><p>ひらひらのえらを持つ深海魚。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>29℃ ・ 53 kW</dd></div>
+     <div><dt>1水槽</dt><dd>1万匹</dd></div>
+     <div><dt>通常売上</dt><dd>3億7,250万円</dd></div>
+     <div><dt>解放</dt><dd>1,296回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="不死鳥キンギョ" data-heat="50" data-id="95" data-value="214300000">
+     <div class="eyebrow"><span>No.096</span><b>空想種</b></div>
+     <div class="life" style="background-position:55.55555555555556% 100%" aria-hidden="true"></div>
+     <h2>不死鳥キンギョ</h2><p>真っ赤な尾から何度でも生まれ変わる。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>103℃ ・ 50 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2.5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>2億1,430万円</dd></div>
+     <div><dt>解放</dt><dd>1,444回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="世界樹ウミガメ" data-heat="51" data-id="96" data-value="252900000">
+     <div class="eyebrow"><span>No.097</span><b>空想種</b></div>
+     <div class="life" style="background-position:66.66666666666666% 100%" aria-hidden="true"></div>
+     <h2>世界樹ウミガメ</h2><p>甲羅に森と小さな街を乗せている。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>100℃ ・ 51 kW</dd></div>
+     <div><dt>1水槽</dt><dd>1万匹</dd></div>
+     <div><dt>通常売上</dt><dd>2億5,290万円</dd></div>
+     <div><dt>解放</dt><dd>1,444回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="天の川リュウ" data-heat="52" data-id="97" data-value="300200000">
+     <div class="eyebrow"><span>No.098</span><b>空想種</b></div>
+     <div class="life" style="background-position:77.77777777777779% 100%" aria-hidden="true"></div>
+     <h2>天の川リュウ</h2><p>星と星を結ぶ航路を守っている。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>102℃ ・ 52 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>3億20万円</dd></div>
+     <div><dt>解放</dt><dd>1,444回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="宇宙創造クラゲ" data-heat="46" data-id="98" data-value="149100000">
+     <div class="eyebrow"><span>No.099</span><b>空想種</b></div>
+     <div class="life" style="background-position:88.88888888888889% 100%" aria-hidden="true"></div>
+     <h2>宇宙創造クラゲ</h2><p>傘の内側に別の宇宙が広がる。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>98℃ ・ 46 kW</dd></div>
+     <div><dt>1水槽</dt><dd>2.5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>1億4,910万円</dd></div>
+     <div><dt>解放</dt><dd>1,444回出荷</dd></div></dl>
+   </article>
+<article class="specimen" data-kind="dream" data-name="ビッグバンエビ" data-heat="55" data-id="99" data-value="412900000">
+     <div class="eyebrow"><span>No.100</span><b>空想種</b></div>
+     <div class="life" style="background-position:100% 100%" aria-hidden="true"></div>
+     <h2>ビッグバンエビ</h2><p>すべては一匹の小さなエビから始まった。</p>
+     <dl><div><dt>適温・必要な熱</dt><dd>105℃ ・ 55 kW</dd></div>
+     <div><dt>1水槽</dt><dd>5万匹</dd></div>
+     <div><dt>通常売上</dt><dd>4億1,290万円</dd></div>
+     <div><dt>解放</dt><dd>1,444回出荷</dd></div></dl>
+   </article></div>
+        <a class="next" href="index.html">ガイドの最初に戻る　→</a>
+      </section>
+    </main>
+    <footer class="wrap"><p>エビデータセンター　<span>yukikunNova</span></p>
+ <div><a href="privacy.html" >プライバシーと広告</a><a href="https://github.com/yukikunNova/datacenter-shrimp" rel="noreferrer">ソースコード</a><a href="https://github.com/yukikunNova/datacenter-shrimp/issues" rel="noreferrer">不具合報告</a></div></footer>
+  </body>
+</html>
