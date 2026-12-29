@@ -66,7 +66,7 @@ export function layout() {
  <span id="goal"></span><span class="track"><i id="quest-bar"></i></span>
  </button>
  <button class="panel" data-action="orders" id="order" aria-label="宇宙からの注文" hidden></button>
- <button id="labButton" aria-label="自動化ラボ" class="storyLink" data-action="lab" hidden>${icon('robot')}<span id="labName"></span></button>
+ <button id="labButton" aria-label="自動化ラボ" class="storyLink" data-action="lab" hidden>${icon('robot')}<span id="labName"></span><span id="labSmall"></span></button>
  <button class="storyLink" id="storyLink" data-action="story">${icon('book')} はじまりの物語　›</button>
  <div class="camera panel">
  ${symbol('plus', '拡大')}${symbol('minus', '縮小')}${symbol('rotate', '視点を回転')}${symbol('center', '中央に戻す')}
@@ -107,8 +107,10 @@ export function updateHUD(g: Game, world: World) {
   lab.hidden = g.guide.show || points(g) < 1
   if (!lab.hidden) {
     $('storyLink').hidden = true
+    const pt = balance(g)
     $('labName').textContent =
-      (!g.lab.feed && !g.lab.clean ? 'お世話を自動化' : '自動化ラボ') + '　' + number(balance(g)) + 'pt'
+      (!g.lab.feed && !g.lab.clean ? 'お世話を自動化' : '自動化ラボ') + '　' + number(pt) + 'pt'
+    $('labSmall').textContent = '自動化 ' + (pt < 10000 ? pt + 'pt' : 'ラボ')
     lab.classList.toggle('available', canStudy(g))
   }
   const order = $('order')

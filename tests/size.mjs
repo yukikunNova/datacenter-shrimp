@@ -96,6 +96,16 @@ try {
               results.push(selectors[i] + ' overlaps ' + selectors[j])
           }
         }
+        const lab = document.querySelector('#labButton')
+        if (!lab.hidden) {
+          const box = lab.getBoundingClientRect()
+          if (
+            box.width < 40 ||
+            box.height < 34 ||
+            !lab.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))
+          )
+            results.push('ラボをタップできない')
+        }
         if (!document.querySelector('#heat').innerText.includes('/')) results.push('heat unit')
         for (const id of [
           '.resources',
@@ -116,6 +126,17 @@ try {
         await page.screenshot({ path: out + '/qa-' + state + '-' + width + '-' + height + '.png' })
       if (issues.length) errors.push([state, width, height, issues])
     }
+  }
+  for (const [width, height] of [
+    [320, 480],
+    [375, 667],
+    [640, 360],
+    [1280, 560],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await tap('自動化ラボ')
+    await page.locator('[data-action="study:starter"]').waitFor()
+    await tap('閉じる')
   }
   console.log('layout problems', errors)
   const second = await page.context().newPage()

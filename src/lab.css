@@ -275,3 +275,69 @@
     translate: 0 -4px;
   }
 }
+
+#labSmall {
+  display: none;
+}
+@media (max-height: 700px) {
+  #labButton {
+    display: flex;
+    min-height: 36px;
+    font-size: 11px;
+    padding: 5px 8px;
+    gap: 5px;
+  }
+  #labName,
+  #labButton.available::after {
+    display: none;
+  }
+  #labSmall {
+    display: inline;
+  }
+  #labButton .icon {
+    width: 18px;
+    height: 18px;
+  }
+}
+@media (min-height: 561px) and (max-height: 700px) and (min-width: 661px) and (max-width: 910px) {
+  #labButton {
+    top: calc(var(--top) + 134px);
+  }
+  #labButton:not([hidden]) ~ #notice {
+    top: calc(var(--top) + 202px);
+  }
+}
+@media (max-height: 700px) and (max-width: 660px) and ((min-height: 561px) or (max-width:529px)) {
+  #hud {
+    --lab-top: calc(var(--top) + 193px);
+  }
+  #labButton {
+    top: var(--lab-top);
+    right: var(--space);
+    left: auto;
+  }
+  #hud #labButton:not([hidden]) ~ #notice {
+    top: var(--lab-top);
+    right: auto;
+    left: var(--space);
+    transform: none;
+    max-width: calc(100vw - 150px);
+    padding: 6px 8px;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+}
+@media (max-height: 560px) and (max-width: 529px) {
+  #hud {
+    --lab-top: calc(var(--top) + 156px);
+  }
+}
+@media (max-height: 560px) and (min-width: 530px) {
+  #labButton {
+    top: 121px;
+    left: calc(var(--space) + 48px);
+  }
+  #hud:has(#placing:not([hidden])) #labButton {
+    display: none;
+  }
+}
