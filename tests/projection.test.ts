@@ -48,3 +48,12 @@ test('養殖場の遠端をカメラの中心に置いても描画対象から�
     }
   }
 })
+
+test('2階の支柱は手前の水槽より先に描き、奥にあるラックの前に立つ', async () => {
+  const { supports, project } = await import('../src/projection.ts')
+  const [a, b, c, d] = supports(1, 0)
+  assert.equal(a.y, project({ x: -0.43, z: 0.58, h: 0 }, 0).y)
+  assert.ok(c.y < project({ x: 2.4, z: 2, h: 0 }, 0).y)
+  assert.ok(d.y > project({ x: 1, z: 3, h: 0 }, 0).y)
+  assert.equal(b.y - supports(2, 0)[1].y, 90)
+})

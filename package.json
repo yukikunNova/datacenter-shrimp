@@ -12,7 +12,8 @@
     "play": "node tests/play.mjs",
     "advanced": "node tests/advanced.mjs",
     "sizes": "node tests/size.mjs",
-    "promo": "node tests/promo.mjs"
+    "promo": "node tests/promo.mjs",
+    "teaser": "node scripts/teaser.mjs"
   },
   "devDependencies": {
     "@fontsource/dotgothic16": "^6.0.0",

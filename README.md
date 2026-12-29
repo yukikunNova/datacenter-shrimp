@@ -53,3 +53,7 @@ npm run sizes
 ## 公開
 
 `main` をソース、`gh-pages` のルートを GitHub Pages 配信元に使用します。更新時は検証後に `npm run build` の `dist/` 一式を配信用ブランチに反映します。別のURLに配信するときは `src/share.ts` と `index.html` の公開先も合わせてください。
+
+### 紹介動画
+
+`npm run teaser` はインストール済みの FFmpeg と Playwright を使って、ゲームの原画から19秒の正方形動画を `output/shrimp-x.mp4` に書き出します。紹介用の演出と進行を早めた場面を含み、音声はありません。動画の生成だけではSNSへ投稿されません。

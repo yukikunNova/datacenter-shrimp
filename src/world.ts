@@ -15,7 +15,19 @@ import {
 } from './dock.ts'
 import { generator, rack, station, tank } from './buildings.ts'
 import { background, flicker } from './sky.ts'
-import { DX, DY, STEP, center, visibleRow, point, project, hit, type Target, type XY } from './projection.ts'
+import {
+  DX,
+  DY,
+  STEP,
+  center,
+  visibleRow,
+  point,
+  project,
+  supports,
+  hit,
+  type Target,
+  type XY,
+} from './projection.ts'
 import { cargo as cargoSpecies, allocate, PERIOD, type Kind, type Game, type Care } from './game.ts'
 
 type Event = { kind: Kind; id: number; type: Care | 'build'; start: number }
@@ -347,13 +359,26 @@ export class World {
             a.c.globalAlpha = 1
           }
       }
-      if (v.h) draw()
-      else add(p, draw, empty ? 0 : 1)
+      add(p, draw, empty ? 0 : 1)
     }
     for (let i = 0; i < 6; i++) slots('rack', i)
     for (let i = 0; i < 6; i++) slots('tank', i)
     for (const { x, z } of pads) if (z < 0 && x !== 4.4) slots('tank', 6 + (-z - 1) * 2 + (x === 3.4 ? 1 : 0))
-    for (const job of items.sort((a, b) => a.depth - b.depth)) job.render()
+    // 支柱も下のフロアの一部として水槽・ラックと同じ奥行き順に描く。
+    const finishLevel = (level: number) => {
+      if (level + 1 < floor)
+        for (const foot of supports(level + 1, view)) {
+          const x = round(foot.x + ox),
+            y = round(foot.y + oy)
+          add({ x, y }, () => {
+            a.box(x, y, 3, 3, STEP, light)
+            a.rect(x + 1, y - STEP + 8, 1, STEP - 16, '#9cefff')
+          })
+        }
+      for (const job of items.sort((a, b) => a.depth - b.depth)) job.render()
+      items.length = 0
+    }
+    finishLevel(0)
     for (const { x, z, style, sides } of pads) border(x, z, style, sides, 2)
     const order = [0, 1, 2, 3, 4, 5].sort((i, j) => {
       const u = point('rack', i),
@@ -365,14 +390,8 @@ export class World {
       level < Math.min(floor, Math.ceil((oy + 280) / STEP));
       level++
     ) {
-      const top = level * STEP
-      for (const x of [-0.43, 1.43])
-        for (const z of [0.58, 3.42]) {
-          const from = pos(x, z, top - STEP)
-          a.box(from.x, from.y, 3, 3, STEP, light)
-          a.rect(from.x + 1, from.y - STEP + 8, 1, STEP - 16, '#9cefff')
-        }
       for (const n of order) slots('rack', level * 6 + n)
+      finishLevel(level)
     }
     const age = time - this.festivalAt
     if (age >= 0 && age < 3.5) {

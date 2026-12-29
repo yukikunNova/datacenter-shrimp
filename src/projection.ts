@@ -23,6 +23,10 @@ export function project({ x, z, h }: Pos, view: number): XY {
       return { x: u, y: v - h }
   }
 }
+export function supports(level: number, view: number) {
+  const h = (level - 1) * STEP
+  return [-0.43, 1.43].flatMap((x) => [0.58, 3.42].map((z) => project({ x, z, h }, view)))
+}
 export function locate(p: XY, h: number, view: number) {
   const u = p.x / DX,
     v = (p.y + h) / DY

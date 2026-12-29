@@ -299,3 +299,38 @@ test('連続建設の設定を保存し、初期状態は単発にする', () =>
   g.continuous = true
   assert.equal(decode(JSON.stringify(g)).continuous, true)
 })
+
+// 通常の所持金で5ゲーム秒おきに投資し、資金の追加や時間の巻き戻しをしない。
+test('新規ゲームから100種の出荷、完済、完済後の経営に到達できる', async () => {
+  const { capacity, improveFilter } = await import('../src/game.ts')
+  const g = start()
+  g.feeder = true
+  g.auto = true
+  for (let i = 0; i < 1800; i++) {
+    tick(g)
+    if (i % 5) continue
+    if (g.charge === 100) burst(g)
+    if (g.filter === 1 && g.money > 10000) improveFilter(g)
+    else if (summary(g).free < 10) {
+      if (capacity(g, 'rack') === g.racks.length) expand(g, 'floor')
+      else buy(g, 'rack', g.racks.length)
+    } else {
+      if (capacity(g, 'tank') === g.tanks.length) expand(g, 'farm')
+      else buy(g, 'tank', g.tanks.length)
+    }
+    const breed = species
+      .slice(0, unlocked(g))
+      .find((s) => !g.book[s.id] && !g.tanks.some((t) => t.species === s.id))
+    const dest = g.tanks.find((t) => g.book[t.species] && t.progress < 0.5)
+    if (g.tanks.length > 4 && dest && breed) switchSpecies(g, dest.id, breed.id)
+    if (quest(g).ready) claim(g)
+    assert.ok(g.money >= 0)
+  }
+  assert.ok(g.book.every((n) => n > 0))
+  assert.equal(g.debt, 0)
+  assert.ok(g.stage >= 13)
+  const before = g.shipped
+  tick(g, 10)
+  assert.ok(g.shipped > before)
+  assert.deepEqual(decode(JSON.stringify(g)), g)
+})

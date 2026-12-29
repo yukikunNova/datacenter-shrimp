@@ -6,3 +6,5 @@ artifacts/
 *.log
 .env*
 output/playwright/
+output/*.mp4
+output/shrimp-post.txt
