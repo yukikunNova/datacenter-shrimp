@@ -41,16 +41,21 @@ export function setupSponsor(world: World, trial: boolean, config: unknown) {
   img.alt = config.name + 'のサイトを新しいタブで開く'
   a.append(img)
   card.append(name, a)
+  const source = './' + config.image
   let ready = false
 
   function sync() {
-    const slot = ready ? sponsorPlacement(world.g, wide.matches, trial) : 'none'
+    const slot = sponsorPlacement(world.g, wide.matches, trial)
     const rail = slot === 'rail'
     const dest = rail
       ? document.body
       : slot === 'settlement'
         ? document.getElementById('settlementEnd')
         : null
+    if (!ready) {
+      if (dest && !img.hasAttribute('src')) img.src = source
+      return
+    }
     if (dest && card.parentElement !== dest) dest.append(card)
     else if (!dest && card.parentElement) card.remove()
     if (document.body.classList.contains('has-partner') !== rail) {
@@ -68,7 +73,6 @@ export function setupSponsor(world: World, trial: boolean, config: unknown) {
     ready = false
     sync()
   }
-  img.src = './' + config.image
   wide.addEventListener('change', sync)
   return sync
 }

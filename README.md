@@ -1,6 +1,6 @@
 # エビデータセンター
 
-[ブラウザで遊ぶ](https://yukikunnova.github.io/datacenter-shrimp/)　｜　PC・スマホ対応、ログイン不要
+[ブラウザで遊ぶ](https://yukikunnova.github.io/datacenter-shrimp/)　｜　[宇宙養殖ガイド](https://yukikunnova.github.io/datacenter-shrimp/guide/)　｜　PC・スマホ対応、ログイン不要
 
 ![借金300億円。エビで返す。](./public/preview.png)
 
@@ -65,6 +65,12 @@
 
 オリジナルBGM [Orbital Tide](public/orbital-tide.mp3) は最初のタップかクリックから再生。右上のスピーカーで全体の消音、設定でBGM・効果音を別々に切り替えて音量を調整できます。曲はSoundで生成後、100秒で繰り返せるよう編集しました。
 
+## ガイドと広告
+
+2日目以降の決算の末尾から、経営に役立つ記事を別タブで開けます。設定からは [全100種の図鑑](https://yukikunnova.github.io/datacenter-shrimp/guide/atlas.html) を含むガイドと、[プライバシーと広告](https://yukikunnova.github.io/datacenter-shrimp/guide/privacy.html) を確認できます。
+
+広告は初期設定でオフです。通常のAdSenseはゲーム外の3記事だけを配信候補とし、直接協賛の静止画は別設定にしています。[申請・審査・有効化の手順とテスト](docs/advertising.md) を参照してください。
+
 ## 開発
 
 Node.js 24 系を使用。ソースは TypeScript。立体の面を平行投影して Canvas に描き、操作画面は HTML と CSS で構成しています。
@@ -91,6 +97,9 @@ npm run returning
 npm run play
 npm run advanced
 npm run sizes
+npm run guide
+npm run banners
+npm run article-ads
 ```
 
 [初回の試遊と改善](docs/ux/opening/report.md) をまとめました。実行記録は [検証メモ](docs/qa.md) を参照。フォントは [DotGothic16](public/fonts/DotGothic16-LICENSE.txt) と [Space Mono](public/fonts/SpaceMono-LICENSE.txt) をローカル配信しています。ゲーム内の絵は `src/` の原画と描画処理から生成します。`npm run promo` でリンクプレビュー画像とアイコンを再生成できます。

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { browser, server, url, out } from './browser.mjs'
 import { start, tick, beginDay } from '../src/game.ts'
 const errors = []
+const sponsorLoads = new WeakMap()
 const camera = { width: 1920, height: 900 }
 const mobile = { width: 390, height: 844 }
 const example = { name: 'テスト用バナー', link: 'https://example.org/', image: 'sponsors/demo.png' }
@@ -24,6 +25,7 @@ async function visit(g, trial = false, fake = false, phone = false) {
       r.fulfill({ contentType: 'text/javascript', body: 'export default ' + JSON.stringify(example) }),
     )
     await p.route('**/sponsors/demo.png', async (r) => {
+      sponsorLoads.set(p, (sponsorLoads.get(p) ?? 0) + 1)
       if (fake === 'failure') return r.abort()
       const image = Buffer.from(
         await p.evaluate(() => {
@@ -100,6 +102,9 @@ async function sponsor() {
   const g = start()
   g.guide.show = false
   g.paused = true
+  const initial = await visit(g, false, true)
+  assert.equal(sponsorLoads.get(initial) ?? 0, 0, '初日には協賛画像を読み込まない')
+  await initial.close()
   tick(g, 60)
   beginDay(g, 'farm')
   const p = await visit(g, false, true)
@@ -142,19 +147,23 @@ async function sponsor() {
     [false, false, 'failure'],
   ]) {
     const other = await visit({ ...g, guide: { ...g.guide, show } }, trial, loading)
+    if (trial || show) assert.equal(sponsorLoads.get(other) ?? 0, 0)
     assert.equal(await other.locator('.partner').count(), 0)
     assert.equal((await other.locator('#world').boundingBox()).width, camera.width)
     await other.close()
   }
   const touch = await visit(g, false, true, true)
   assert.equal(await touch.locator('.partner').count(), 0)
+  assert.equal(sponsorLoads.get(touch) ?? 0, 0)
   await touch.close()
   tick(g, 60)
   for (const phone of [true, false]) {
     const day = await visit(g, false, true, phone)
+    assert.equal(sponsorLoads.get(day) ?? 0, 0)
     await tap(day, '決算・次の契約')
     const ad = day.locator('#settlementEnd .partner')
     await ad.waitFor()
+    assert.equal(sponsorLoads.get(day), 1)
     await ad.scrollIntoViewIfNeeded()
     const box = await ad.boundingBox()
     const action = await day.locator('dialog [data-action="plan:rush"]').boundingBox()
