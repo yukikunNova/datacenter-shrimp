@@ -1,4 +1,4 @@
-import { Art, ink, round, slope, light, dark, surface } from './art.ts'
+import { Art, ink, round, light, dark, surface } from './art.ts'
 import {
   baseTile,
   wall,
@@ -42,6 +42,8 @@ export class World {
   pan = { x: 0, y: 0 }
   targets: Target[] = []
   origin = { x: 0, y: 0 }
+  express = false
+  pin?: number
   mode?: Kind
   hover?: Target
   events: Event[] = []
@@ -416,12 +418,27 @@ export class World {
       }
       a.c.globalAlpha = 1
     }
-    if (this.mode)
-      for (const spot of this.targets)
-        if (spot.empty && spot.kind === this.mode) {
-          a.glow(spot.x, spot.y, 20, '#a7faff', 0.56)
-          a.rect(spot.x - 2, spot.y - 8, 5, 17, '#fffbd4')
-          a.rect(spot.x - 8, spot.y - 2, 17, 5, '#fffbd4')
+    if (this.mode) {
+      const available = this.targets.filter((s) => s.empty && s.kind === this.mode)
+      const d = (s: Target) => Math.hypot(s.x - w / 2, s.y - h / 2)
+      const active =
+        this.pin === undefined
+          ? available.sort((a, b) => d(a) - d(b))[0]
+          : available.find((s) => s.id === this.pin)
+      for (const spot of available) {
+        const chosen = active === spot && (g.guide.show || this.pin !== undefined)
+        if (chosen) {
+          const dx = spot.x,
+            dy = spot.y - 24 + round(2 * Math.sin(time * 4))
+          a.path([dx - 7, dy - 5, dx, dy + 1, dx + 7, dy - 5], ink, 5)
+          a.path([dx - 6, dy - 5, dx + 1, dy + 1, dx + 8, dy - 5], '#ffe376', 3)
         }
+        a.oval(spot.x, spot.y, 12, 11, '#0d1237')
+        a.oval(spot.x, spot.y, 10, 9, chosen ? '#845029' : '#284169')
+        a.glow(spot.x, spot.y, 20, chosen ? '#ffb135' : '#65bcff', 0.52)
+        a.rect(spot.x - 2, spot.y - 8, 5, 17, '#fffbd4')
+        a.rect(spot.x - 8, spot.y - 2, 17, 5, '#fffbd4')
+      }
+    }
   }
 }

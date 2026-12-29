@@ -1,3 +1,4 @@
+import { MAN } from './money.ts'
 // 図鑑の順序はセーブデータの種 ID。温度・価格・成熟時間はゲーム専用の設定。
 const catalog = [
   ['クルマエビ', 'shrimp', 'ff7848', 'PCの排熱で育った、すべての始まり。'],
@@ -120,6 +121,8 @@ export const species = catalog.map(([name, form, color, note], id) => {
   const seconds = [16, 19, 22, 13, 28][style] + grade
   const temp = [27, 24, 26, 22, 29][style] + (dream ? grade * 4 : 0)
   const price =
-    Math.round((seconds * [46, 50, 55, 35, 66][style] * (1 + grade * 0.23 + grade ** 2 * 0.022)) / 10) * 10
+    Math.round((seconds * [46, 50, 55, 35, 66][style] * (1 + grade * 0.23 + grade ** 2 * 0.022)) / 10) *
+    10 *
+    MAN
   return { id, name, form, color: '#' + color, note, heat, temp, dream, seconds, price }
 })

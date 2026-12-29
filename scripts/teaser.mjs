@@ -77,7 +77,7 @@ try {
         world.origin = { x: 340, y: 372 }
         world.draw(time, (2 * t) % 1)
         display(1.95 + 0.045 * t, 340, 340)
-        title('借金300万円。', 'エビで返す。', 'red')
+        title('借金300億円。', 'エビで返す。', 'red')
         footer('宇宙の養殖経営ゲーム', 'blue')
       } else if (t < 5.6) {
         const s = t - 2.7
@@ -122,7 +122,7 @@ try {
       } else if (t < 8.8) {
         const s = t - 5.6
         Object.assign(g, start())
-        g.money = 1000000
+        g.money = 10000000000
         if (s > 0.25) buy(g, 'rack', 5)
         if (s > 0.6) expand(g, 'floor')
         for (let i = 0; i < 6; i++) if (s > 0.88 + i * 0.29) buy(g, 'rack', 6 + i)
@@ -161,7 +161,7 @@ try {
         if (s < 1.48) title('餌をあげて', '水をろ過。', 'blue', s)
         else {
           title('育ったエビを', 'トラックで出荷！', 'green', s - 1.48)
-          text('+ ¥1,480', 805, 383 - 25 * (s - 1.48), 62, 'gold')
+          text('+ 1,480万円', 805, 383 - 25 * (s - 1.48), 62, 'gold')
         }
         footer('利用料 ＋ 出荷の売上', 'green')
       } else if (t < 15.5) {
@@ -191,7 +191,7 @@ try {
       } else {
         const s = t - 15.5
         Object.assign(g, start())
-        g.money = 1e8
+        g.money = 1e12
         g.filter = 3
         g.feeder = true
         tick(g, 2800)

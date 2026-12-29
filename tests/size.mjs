@@ -11,7 +11,7 @@ try {
   const g = start()
   g.paused = true
   g.floors = 3
-  g.money = 1800000
+  g.money = 18000000000
   const init = await page.addInitScript((g) => localStorage.setItem('ebi-dc-v1', JSON.stringify(g)), g)
   await page.goto(url)
   await init.dispose()
@@ -43,61 +43,87 @@ try {
     [915, 412],
     [1280, 560],
   ]
-  for (const [width, height] of sizes) {
-    await page.setViewportSize({ width, height })
-    const issues = await page.evaluate(() => {
-      const results = []
-      const selectors = [
-        '.brand',
-        '.options',
-        '.resources',
-        '.camera',
-        '.toolbar',
-        '.mission',
-        '#floors',
-        '.clock',
-        '.boost',
-        '#placing',
-        '.storyLink',
-      ]
-      const rects = selectors.map((s) => document.querySelector(s).getBoundingClientRect())
-      for (const [i, r] of rects.entries()) {
-        if (!r.width || !r.height) continue
-        if (r.left < -0.5 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5 || r.top < -0.5)
-          results.push(selectors[i] + ' overflow')
-        for (let j = 0; j < i; j++) {
-          const p = rects[j]
-          if (
-            p.width &&
-            p.height &&
-            p.x < r.right - 1 &&
-            p.right - 1 > r.x &&
-            p.y < r.bottom - 1 &&
-            p.bottom - 1 > r.y
-          )
-            results.push(selectors[i] + ' overlaps ' + selectors[j])
+  for (const state of ['place', 'guide', 'orders']) {
+    if (state === 'guide') await tap('建設をやめる')
+    if (state === 'orders') {
+      await tap('スキップ')
+      await tap('5倍速')
+      await page.waitForFunction(() => JSON.parse(localStorage.getItem('ebi-dc-v1'))?.shipped >= 4, null, {
+        timeout: 15000,
+      })
+      await tap('一時停止')
+    }
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width, height })
+      await page.waitForTimeout(60)
+      const issues = await page.evaluate(() => {
+        const results = []
+        const selectors = [
+          '.brand',
+          '.options',
+          '.resources',
+          '.camera',
+          '.toolbar',
+          '.mission',
+          '#guide',
+          '#order',
+          '#floors',
+          '.clock',
+          '.boost',
+          '#placing',
+          '.storyLink',
+        ]
+        const rects = selectors.map((s) => document.querySelector(s).getBoundingClientRect())
+        for (const [i, r] of rects.entries()) {
+          if (!r.width || !r.height) continue
+          if (r.left < -0.5 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5 || r.top < -0.5)
+            results.push(selectors[i] + ' overflow')
+          for (let j = 0; j < i; j++) {
+            const p = rects[j]
+            if (
+              p.width &&
+              p.height &&
+              p.x < r.right - 1 &&
+              p.right - 1 > r.x &&
+              p.y < r.bottom - 1 &&
+              p.bottom - 1 > r.y
+            )
+              results.push(selectors[i] + ' overlaps ' + selectors[j])
+          }
         }
-      }
-      if (!document.querySelector('#heat').innerText.includes('/')) results.push('heat unit')
-      return results
-    })
-    if (issues.length || [375, 320, 640].includes(width))
-      await page.screenshot({ path: out + '/qa-' + width + '-' + height + '.png' })
-    if (issues.length) errors.push([width, height, issues])
+        if (!document.querySelector('#heat').innerText.includes('/')) results.push('heat unit')
+        for (const id of [
+          '.resources',
+          '#guide',
+          '#order',
+          '#placing',
+          '.toolbar',
+          '.mission',
+          '.guide-head',
+        ]) {
+          const el = document.querySelector(id)
+          if (el && el.offsetWidth && el.scrollWidth > el.clientWidth + 3)
+            results.push(id + ' horizontal overflow')
+        }
+        return results
+      })
+      if (issues.length || [375, 320, 640].includes(width))
+        await page.screenshot({ path: out + '/qa-' + state + '-' + width + '-' + height + '.png' })
+      if (issues.length) errors.push([state, width, height, issues])
+    }
   }
   console.log('layout problems', errors)
-  await tap('建設をやめる')
   const second = await page.context().newPage()
   await second.goto(url)
   await second.getByRole('button', { name: 'サーバー', exact: true }).click()
-  await second.getByRole('button', { name: '空き区画に建設', exact: true }).click()
+  await second.getByRole('button', { name: 'おまかせ建設', exact: true }).click()
   await page.getByText('別のタブで更新されました').waitFor()
   await page.keyboard.press('Escape')
   await page.getByText('別のタブで更新されました').waitFor()
   await tap('最新のセーブで開き直す')
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('ebi-dc-v1')).racks.length === 6)
   console.log('同じセーブを2タブで開き、古いタブからの上書きを防止')
-  console.log(sizes.length, 'layouts', errors)
+  console.log(sizes.length * 3, 'layouts', errors)
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

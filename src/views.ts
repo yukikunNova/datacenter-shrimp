@@ -1,3 +1,6 @@
+import { offers, customer, orderGoal, orderReward, delivered } from './orders.ts'
+import { careHint, heatFix } from './guide.ts'
+import { MAN, OKU } from './money.ts'
 import { Art, stamp } from './art.ts'
 import { computer, worker, truck } from './dock.ts'
 import { tank, rack } from './buildings.ts'
@@ -21,9 +24,11 @@ import {
   needFor,
   PERIOD,
   careQuote,
+  nextStep,
+  readyQuests,
   upgradeCost,
 } from './game.ts'
-import { action, number, short, yen } from './hud.ts'
+import { action, number, yen } from './hud.ts'
 import { icon, animal } from './icons.ts'
 import { invite, rival, postText } from './share.ts'
 
@@ -89,6 +94,8 @@ function speciesView(g: Game, id: number, dest: number): Panel {
   const s = species[id],
     available = id < unlocked(g)
   const t = g.tanks.find((t) => t.id === dest)
+  const balance = summary(g)
+  const heat = t ? balance.used + s.heat - species[t.species].heat : 0
   const targets = g.tanks.filter((t) => t.species !== id)
   const rows = targets
     .map((t) =>
@@ -118,6 +125,9 @@ function speciesView(g: Game, id: number, dest: number): Panel {
           ? t.species === id
             ? '<p>この水槽ですでに飼育中です。</p>'
             : `<p>${label(t)}の${species[t.species].name}（成長 ${full(t.progress * 100)}）を入れ替えます。成長は0%に戻ります。集荷待ちの生き物は残ります。</p>
+   ${pair('入れ替え費用', '無料', 'mint')}
+   ${pair('熱の使用量', balance.used + ' → ' + heat + ' / ' + balance.heat + ' kW', heat > balance.heat ? 'warn' : 'mint')}
+   ${heat > balance.heat ? '<b class="warn">' + (heat - balance.heat) + ' kW不足・成長が遅くなる</b>' : ''}
    ${btn('change:' + id + ':' + dest, 'この水槽で育てる', 'primary')}`
           : rows
             ? '<h3>入れ替える水槽を選ぶ</h3>' + rows
@@ -150,10 +160,22 @@ function careButtons(g: Game, t?: Tank) {
   const arg = t ? ':' + t.id : ''
   return group(
     feed.cost
-      ? costBtn(g, 'feed' + arg, t ? '餌をあげる' : all + '給餌', feed.cost, 'orange')
-      : '<button class="btn" disabled>満腹です</button>',
+      ? costBtn(
+          g,
+          'feed' + arg,
+          t ? '餌をあげる' : all + '給餌　' + feed.units.length + '基',
+          feed.cost,
+          'orange' + (g.guide.show && nextStep(g) === 'feed' ? ' point' : ''),
+        )
+      : '<button class="btn" disabled>満腹度85%以下で給餌</button>',
     clean.cost
-      ? costBtn(g, 'clean' + arg, all + 'ろ過', clean.cost, 'primary')
+      ? costBtn(
+          g,
+          'clean' + arg,
+          all + 'ろ過' + (t ? '' : '　' + clean.units.length + '基'),
+          clean.cost,
+          'primary' + (g.guide.show && nextStep(g) === 'clean' ? ' point' : ''),
+        )
       : '<button class="btn" disabled>水はきれいです</button>',
   )
 }
@@ -163,13 +185,13 @@ function husbandry(g: Game): Panel {
     title: '飼育と水質管理',
     body: `
  ${pair('所持金', yen(g.money), 'gold')}
- <p>餌で成長が速まります。満腹に近いほど食べ残しで水が汚れるので、ろ過も忘れずに。</p>
+ <p class="care-call">${careHint(g)}</p>
  ${careButtons(g)}
- <small>対象の水槽だけに給餌（¥120 / 基）とろ過（¥180 / 基）を行います。</small>
+ <small>給餌は満腹度85%以下、ろ過は水質99%未満の水槽が対象です。上の金額は対象全体の合計です。</small>
  <section><h3>自動お世話</h3>
  ${btn('feeder', '自動給餌　' + (g.feeder ? 'ON' : 'OFF'), g.feeder ? 'active' : '')}
  <p>満腹度35%以下で補給。費用は手動と同じです。お金が足りなくても生き物は死にません。</p>
- ${g.filter < 3 ? costBtn(g, 'improve', '循環ろ過 Lv.' + g.filter + ' → ' + (g.filter + 1), 8000 * g.filter) : '<b class="mint">循環ろ過 Lv.3　最大</b>'}
+ ${g.filter < 3 ? costBtn(g, 'improve', '循環ろ過 Lv.' + g.filter + ' → ' + (g.filter + 1), 8000 * MAN * g.filter) : '<b class="mint">循環ろ過 Lv.3　最大</b>'}
  <p>全水槽の水を常に浄化。Lv.2で通常の汚れを、Lv.3で強化した水槽の汚れも取り除けます。</p></section>
  <h3>水槽ごとにお世話</h3>
  ${g.tanks.map((t) => action('unit:tank:' + t.id, label(t), animal(t.species) + '<span>' + label(t) + '<b>' + species[t.species].name + '</b></span><small>満腹 ' + full(t.food) + '<br>水質 ' + full(t.water) + '</small>', 'unit')).join('')}`,
@@ -185,11 +207,12 @@ function thermal(g: Game): Panel {
  <div class="numbers">${pair('発生', number(heat) + ' kW')}${pair('必要', number(used) + ' kW')}
  ${pair(free < 0 ? '不足' : '余熱', number(Math.abs(free)) + ' kW', free < 0 ? 'warn' : 'mint')}
  ${pair('蓄熱', full(g.charge), 'gold')}</div>
+ ${free < 0 ? btn(heatFix(g).key, heatFix(g).label, 'orange') : ''}
  <p>結晶が全フロアの排熱を回収。30℃を超える水槽にも転送できます。余熱が多いほどブーストの充電が速くなります。</p>
  ${g.boost ? '<b class="gold">ブースト中　残り ' + g.boost + '秒</b>' : g.charge >= 100 ? btn('burst', '熱ブーストを使う', 'orange') : track(g.charge)}
  <small>100%で15秒間、成長3倍・サーバー収入2倍。</small>
  <h3>熱を届ける順番</h3>
- <p>${free < 0 ? '排熱不足で成長が減速中。サーバーを増設するか、優先する水槽を選びましょう。' : '全水槽が適温です。熱が足りなくなったときは、指定の水槽に優先して届けます。'}</p>
+ <p>${free < 0 ? '排熱不足で成長が減速中。発生量を増やすか、優先する水槽を選びましょう。' : '全水槽が適温です。熱が足りなくなったときは、指定の水槽に優先して届けます。'}</p>
  ${btn('priority:-1', '全水槽に均等に配分', g.priority === -1 ? 'active' : '')}
  ${g.tanks
    .map((t, i) => {
@@ -240,7 +263,7 @@ function equipment(g: Game, kind: Kind, id: number): Panel {
  ${pair('所持金', yen(g.money), 'gold')}
  <section><h3>サーバー Lv.${unit.level}</h3>
  ${pair('利用料', yen(income(g, unit)) + ' / 秒', 'mint')}${pair('発生する排熱', 10 * unit.level + ' kW', 'gold')}
- <p>強化するごとに、利用料が毎秒 ${yen(12 + bonus(g) * 2)}、排熱が10 kW増えます。</p>${upgrade}</section>${find}
+ <p>強化するごとに、利用料が毎秒 ${yen((12 + bonus(g) * 2) * MAN)}、排熱が10 kW増えます。</p>${upgrade}</section>${find}
  ${btn('heat', '熱の振り分けを見る')}`,
     }
   const i = g.tanks.findIndex((t) => t.id === id)
@@ -277,13 +300,13 @@ function finance(g: Game): Panel {
  <section>${pair('借金残高', yen(g.debt), 'warn')}
  ${track(100 * (1 - g.debt / DEBT))}
  ${pair('返済済み', yen(DEBT - g.debt) + ' / ' + yen(DEBT))}
- <p>無利息、期限なし。60万円返すごとに、サーバーの利用料が1レベルあたり毎秒 ¥2 上がります。</p>
- ${pair('現在の上乗せ', '+' + yen(bonus(g) * 2) + ' / 秒', 'mint')}</section>
+ <p>無利息、期限なし。60億円返すごとに、サーバーの利用料が1レベルあたり毎秒2万円上がります。</p>
+ ${pair('現在の上乗せ', '+' + yen(bonus(g) * 2 * MAN) + ' / 秒', 'mint')}</section>
  ${
    !g.debt
      ? '<h3 class="gold">完済！ ここからは宇宙一の養殖場を目指そう。</h3>' +
        btn('share', '完済をシェア', 'primary')
-     : group(...[10000, 100000].filter((v) => v < g.debt).map((n) => costBtn(g, 'pay:' + n, '返済', n))) +
+     : group(...[OKU, 10 * OKU].filter((v) => v < g.debt).map((n) => costBtn(g, 'pay:' + n, '返済', n))) +
        (amount > 0
          ? costBtn(g, 'pay:' + amount, g.debt === amount ? '完済する' : '所持金を全額返済', amount, 'orange')
          : '<p>次の入金を待ちましょう。</p>') +
@@ -306,6 +329,7 @@ function stats(g: Game): Panel {
  ${pair('累計利用料', yen(g.fees), 'mint')}${pair('累計出荷額', yen(g.sales), 'mint')}
  ${pair('飼育費', yen(g.careCost))}${pair('累計出荷', number(g.shipped) + '匹')}</div>
  ${btn('debt', g.debt ? '借金 ' + yen(g.debt) + '　返済する' : '借金完済！', 'orange')}
+ ${btn('orders', '宇宙からの注文' + (delivered(g) ? '　達成！' : ''))}
  <section><h3>${icon('flag')}日商チャレンジ</h3>
  ${pair('今日の売上', yen(g.today), 'mint')}${pair('最高日商', g.record ? yen(g.record) : '集計前', 'gold')}
  ${rival ? pair('挑戦相手の記録', yen(rival) + (g.record > rival ? '　達成！' : ''), 'cyan') : ''}
@@ -353,13 +377,104 @@ function story(): Panel {
    a.c.scale(0.7, 0.7)
    rack(a, 55, 88, { level: 1, id: 0 }, 1, false)
    truck(a, 117, 95, 1, 0)
- })}<div><h3>03　借金、300万円。</h3><p>勢いで宇宙にデータセンターを建てちゃった。謎の結晶で排熱を集めて、利用料とエビの売上で返すぞ！</p></div></div>
+ })}<div><h3>03　借金、300億円。</h3><p>勢いで宇宙にデータセンターを建てちゃった。謎の結晶で排熱を集めて、利用料とエビの売上で返すぞ！</p></div></div>
  ${btn('close', '経営に戻る', 'primary')}`,
+  }
+}
+function orders(g: Game): Panel {
+  const id = g.order.id
+  if (id < 0) {
+    const choices = offers(g)
+    return {
+      title: '宇宙からの注文',
+      logo: 'present',
+      body: `
+    <div class="split"><b>達成 ${g.order.completed} 件</b><small>期限なし ・ 同時に1件</small></div>
+    <p>注文を受けた後の出荷が自動で数えられます。通常の売上に加えて、お礼がもらえます。</p>
+    ${
+      choices.length
+        ? choices
+            .map((i) => {
+              const s = species[i],
+                growing = g.tanks.filter((t) => t.species === i).length
+              return `<div class="offer">
+      ${animal(i)}<div><small>${customer(i)}　${growing ? '飼育中' : s.dream ? '空想種' : '実在種'}</small>
+       <h3>${s.name} ×${orderGoal(i)}</h3><b class="gold">お礼 ${yen(orderReward(i))}</b></div>
+      ${action('accept:' + i, s.name + 'の注文を受ける', '受ける', 'btn primary')}
+     </div>`
+            })
+            .join('')
+        : '<p class="gold">累計4匹の出荷か、開業ガイドの達成で注文が届きます。</p>'
+    }`,
+    }
+  }
+  const s = species[id],
+    done = delivered(g),
+    tanks = g.tanks.filter((t) => t.species === id)
+  return {
+    title: done ? '注文達成！' : '注文の進み具合',
+    logo: 'present',
+    body: `
+   <div class="animalInfo">${animal(id)}<div><small>${customer(id)}からの注文</small><h3>${s.name}</h3><p>${s.note}</p></div></div>
+   ${pair('指定の生き物を出荷', Math.min(g.order.count, orderGoal(id)) + ' / ' + orderGoal(id) + '匹', 'mint')}
+   ${track((100 * g.order.count) / orderGoal(id))}
+   ${pair('お礼', '+' + yen(orderReward(id)), 'gold')}
+   ${
+     done
+       ? btn('collectOrder', 'お礼を受け取る', 'primary')
+       : `
+    <p>${tanks.length ? tanks.length + '基で飼育中。次に育った分もトラックが自動で集めます。' : 'まだ飼育していません。育てる水槽を選びましょう。必要な熱は ' + s.heat + ' kWです。'}</p>
+    ${tanks.length ? btn('find:tank:' + tanks[0].id, '飼育中の水槽へ', 'primary') : ''}
+    ${tanks.length < g.tanks.length ? btn('life:' + id + ':-1', '育てる水槽を選ぶ', tanks.length ? '' : 'primary') : ''}
+    ${btn('cancelAsk', '別の注文に変更', 'subtle')}`
+   }`,
   }
 }
 export function view(g: Game, key: string): Panel {
   const [name, a, b] = key.split(':')
   switch (name) {
+    case 'orders':
+      return orders(g)
+    case 'cancelAsk':
+      return {
+        title: '注文を変更しますか？',
+        logo: 'present',
+        body:
+          '<p>今の注文の進み具合だけが消えます。水槽の生き物、出荷額、図鑑はそのままです。</p>' +
+          group(btn('back', 'やめる'), btn('cancelOrder', '変更する', 'orange')),
+      }
+    case 'invoice': {
+      const r = g.guide.receipt!
+      const wins = readyQuests(g)
+      const bonus = wins.reduce((n, w) => n + w.reward, 0)
+      return {
+        logo: 'coin',
+        title: '開業ガイド達成！',
+        body: `
+        <div class="invoice">
+         <div class="split"><b>出荷明細</b><small>DAY ${Math.ceil(r.time / 60)}</small></div>
+         <div class="receipt-items">${r.rows.map((item) => `<div>${animal(item.id)}<span>${species[item.id].name} ×${item.count}${item.gold ? ' ★' + item.gold : ''}</span><b>${yen(item.value)}</b></div>`).join('')}</div>
+         ${pair('入金済みの売上', '+' + yen(r.value), 'mint')}
+        </div>
+        ${wins.length ? `<details class="grant"><summary>達成報酬 ${wins.length}件　+${yen(bonus)}</summary>${wins.map((w) => pair(w.name, yen(w.reward))).join('')}</details>` : ''}
+        <h3 class="gold">${icon('present')} 開業祝いの1億円、どう使う？</h3>
+        <p>${g.debt ? '60億円返すごとに利用料が上がります。増築なら、養殖場1区画が' + yen(price(g, 'farm')) + 'です。' : '借金はすでに完済！ お祝いはすべて手元に残ります。'}</p>
+        ${g.debt ? btn('settle:pay', g.debt >= OKU ? '1億円を返済' : '残りを完済して差額を受け取る', 'orange') : ''}
+        ${btn('settle:keep', '1億円を設備資金にする', 'primary')}
+        <small>どちらを選んでも達成報酬は自動で受け取れます。</small>`,
+      }
+    }
+    case 'recap':
+      return {
+        logo: 'book',
+        title: '開業ガイドのおさらい',
+        body: `
+      <h3>${icon('rack')}1　サーバーを建てる</h3><p>毎秒利用料が入り、排熱も増えます。建設場所は＋で選べます。</p>
+      <h3>${icon('tank')}2　水槽を増やす</h3><p>排熱は自動で水槽へ。熱が足りなければ「熱転送」で好きな水槽を優先できます。</p>
+      <h3>${icon('care')}3　餌と水のお世話</h3><p>飼育で餌やりとろ過。慣れたら自動給餌と循環ろ過の強化も試しましょう。</p>
+      <h3>${icon('stats')}4　トラックで出荷</h3><p>成長が100%になると8秒ごとのトラックが自動回収。「経営」で売上を見て返済できます。</p>
+      ${btn('book', '図鑑で生き物を選ぶ', 'primary')}`,
+      }
     case 'story':
       return story()
     case 'book':
@@ -386,7 +501,7 @@ export function view(g: Game, key: string): Panel {
         'care',
         'stats',
         'heat',
-        'book',
+        'dream',
         'expand',
         'expand',
         'debt',
@@ -403,14 +518,22 @@ export function view(g: Game, key: string): Panel {
         '水槽のゲージが満タンになると、トラックが自動で回収します。',
         '余った熱をためて100%になったら、熱ブーストを発動！',
         '図鑑の「空想種」から流星エビなどを選び、入れ替える水槽を指定しましょう。',
+        '「フロアを追加」で上に増築。画面左の▲▼で建てる階を選べます。',
+        '「養殖場を拡張」で、水槽を置ける区画が4マス増えます。建設費は別に必要です。',
+        '利用料と出荷額の30%を自動返済できます。手元の資金でも返済できます。',
+        '図鑑で「育成可能」を選び、未出荷の種を水槽に入れましょう。出荷すると登録されます。',
+        '金色の個体は出荷時にまれに現れます。たくさん育てて当たりを待ちましょう。',
+        '新しいフロアを増築し、空きマスにサーバーを建てましょう。',
+        '返済を進めると利用料がアップ。自動返済と一括返済も使えます。',
+        '累計出荷数で新しい種が増えます。未出荷の種を優先して育てましょう。',
       ]
       return {
         logo: 'flag',
         title: 'ミッション ' + (g.stage + 1),
         body: `
    <h3>${q.name}</h3><p>${hints[g.stage] || '達成したらミッションから報酬を受け取れます。'}</p>
-   ${track((100 * q.current) / q.goal)}${pair('進み具合', number(q.current) + ' / ' + number(q.goal))}${pair('報酬', '+' + yen(q.reward), 'gold')}
-   ${btn('jump:' + (links[g.stage] || 'stats'), 'やってみる', 'primary')}`,
+   ${track((100 * q.current) / q.goal)}${pair('進み具合', (g.stage === 8 || g.stage === 11 ? yen(q.current) : number(q.current)) + ' / ' + (g.stage === 8 || g.stage === 11 ? yen(q.goal) : number(q.goal)))}${pair('報酬', '+' + yen(q.reward), 'gold')}
+   ${btn('jump:' + (links[g.stage] || 'stats'), g.stage === 5 ? '空想種を選ぶ' : 'やってみる', 'primary')}`,
       }
     }
     case 'share':
@@ -439,6 +562,7 @@ export function view(g: Game, key: string): Panel {
         logo: 'settings',
         title: '設定と遊び方',
         body: `
+  ${g.guide.paid ? btn('recap', '開業ガイドをおさらい') : btn('resumeGuide', g.guide.show ? '開業ガイドに戻る' : '開業ガイドを再開', 'primary')}
   ${btn('story', 'はじまりの物語')}
   <h3>熱で育てて、借金を返そう</h3>
   <p>サーバーの利用料は毎秒入金。排熱で育った生き物はトラックが自動出荷します。餌ときれいな水で成長を早めましょう。タンクの「!」はお世話の合図です。</p>
@@ -451,7 +575,7 @@ export function view(g: Game, key: string): Panel {
   ${group(btn('export', '書き出す'), btn('import', '読み込む'))}
   <input hidden type="file" accept=".json,application/json" id="file">
   ${btn('reset', '最初からやり直す', 'subtle')}
-  <small>エビデータセンター　v1.0　温度や成長時間はゲーム内の設定です。</small>`,
+  <small>エビデータセンター　v1.1　温度や成長時間はゲーム内の設定です。</small>`,
       }
   }
 }

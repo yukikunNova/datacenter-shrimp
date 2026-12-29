@@ -1,10 +1,14 @@
+import { orderGoal, delivered } from './orders.ts'
+import { updateGuide, buildEffect, heatFix } from './guide.ts'
+import { yen, compactYen } from './money.ts'
+export { yen } from './money.ts'
+import { species } from './species.ts'
 import { icon, animal, url } from './icons.ts'
-import { type Game, summary, quest, price, capacity, unlocked } from './game.ts'
+import { type Game, summary, quest, readyQuests, price, capacity, unlocked } from './game.ts'
 import { type World } from './world.ts'
 
 export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
 export const number = (n: number) => n.toLocaleString('ja-JP')
-export const yen = (n: number) => '¥' + number(n)
 export const short = (n: number) =>
   n >= 1e12
     ? (n / 1e12).toFixed(1) + '兆'
@@ -32,7 +36,7 @@ export function layout() {
  ${animal(0)}<span><strong><em>エビ</em>データセンター</strong><small>SHRIMP DATA CENTER</small></span></button>
  <div class="resources panel">
  <button data-action="stats" class="money">${icon('coin')}<span>所持金 <small id="rate"></small><b id="money"></b></span></button>
- <button data-action="heat" class="watts">${icon('heat')}<span>排熱 <small>使用 / 発生</small><b id="heat"></b></span></button>
+ <button data-action="heat" class="watts">${icon('heat')}<span>排熱 <small>使用/発生</small><b id="heat"></b></span></button>
  <button data-action="debt" class="debt">${icon('debt')}<span>借金残高<b id="debt"></b></span></button>
  </div>
  <div class="options">
@@ -40,10 +44,12 @@ export function layout() {
  ${symbol('audio', '効果音を切る', 'panel')}
  ${symbol('settings', '設定', 'panel')}
  </div></div>
+ <section id="guide" class="panel" aria-label="開業ガイド" hidden></section>
  <button class="mission panel" id="mission" data-action="mission">
  <span class="mission-head">${icon('flag')}ミッション <small id="reward"></small></span>
  <span id="goal"></span><span class="track"><i id="quest-bar"></i></span>
  </button>
+ <button class="panel" data-action="orders" id="order" aria-label="宇宙からの注文" hidden></button>
  <button class="storyLink" id="storyLink" data-action="story">${icon('book')} はじまりの物語　›</button>
  <div class="camera panel">
  ${symbol('plus', '拡大')}${symbol('minus', '縮小')}${symbol('rotate', '視点を回転')}${symbol('center', '中央に戻す')}
@@ -68,16 +74,43 @@ export function layout() {
 export function updateHUD(g: Game, world: World) {
   const h = summary(g),
     q = quest(g)
-  $('storyLink').hidden = g.readStory
-  $('money').textContent = '¥' + short(g.money)
+  updateGuide(g, world)
+  const order = $('order')
+  const { id, count } = g.order
+  order.hidden = g.guide.show || (!g.guide.paid && g.shipped < 4)
+  if (!order.hidden) {
+    const filled = delivered(g)
+    const signature = id + '-' + count
+    if (order.dataset.key !== signature) {
+      order.dataset.key = signature
+      order.classList.toggle('ready', filled)
+      order.innerHTML =
+        (id < 0 ? icon('present') : animal(id)) +
+        '<span><b>' +
+        (id < 0 ? '注文が届いた！' : filled ? '注文達成！' : '特別注文') +
+        '</b><small>' +
+        (id < 0 ? '3件を見る' : filled ? 'お礼を受け取る' : count + ' / ' + orderGoal(id) + '匹') +
+        '</small></span>'
+    }
+  }
+  const wins = readyQuests(g)
+  $('money').textContent = compactYen(g.money) + '円'
   $('money').title = yen(g.money)
-  $('rate').textContent = '+' + short(h.rate * (g.boost ? 2 : 1)) + '/秒'
+  $('rate').textContent = '+' + compactYen(h.rate * (g.boost ? 2 : 1)) + '/秒'
   $('heat').innerHTML = `<em>${short(h.used)}</em><small> / </small>${short(h.heat)}<small> kW</small>`
   $('heat').classList.toggle('warning', h.free < 0)
-  $('debt').textContent = g.debt ? '¥' + number(g.debt) : '完済！'
+  $('debt').textContent = g.debt ? compactYen(g.debt) + '円' : '完済！'
   $('day').textContent = 'DAY ' + String(Math.floor(g.time / 60) + 1).padStart(2, '0')
-  $('goal').textContent = q.ready ? '報酬を受け取る' : q.name
-  $('reward').textContent = '+' + yen(q.reward)
+  $('goal').textContent = q.ready
+    ? wins.length > 1
+      ? wins.length + '件の報酬を受け取る'
+      : '報酬を受け取る'
+    : g.stage === 3
+      ? 'あと' + (q.goal - q.current) + '匹出荷しよう'
+      : q.name
+  $('mission').title = q.ready ? wins.map((w) => w.name).join('・') + ' 達成' : q.name
+  $('reward').textContent =
+    '+' + compactYen(q.ready ? wins.reduce((n, w) => n + w.reward, 0) : q.reward) + '円'
   $('mission').classList.toggle('ready', q.ready)
   $('mission').setAttribute('aria-label', q.ready ? '報酬を受け取る' : q.name)
   $('quest-bar').style.width = (100 * q.current) / q.goal + '%'
@@ -86,17 +119,22 @@ export function updateHUD(g: Game, world: World) {
   $('boost').classList.toggle('charged', g.charge >= 100 || g.boost > 0)
   $('gauge').style.width = (g.boost ? (g.boost / 15) * 100 : g.charge) + '%'
   const button = (key: string) =>
-    document.querySelector<HTMLButtonElement>('#hud [data-action="' + key + '"]')!
+    document.querySelector<HTMLButtonElement>(
+      '#hud :is(.options,.speeds,.toolbar) [data-action="' + key + '"]',
+    )!
   const sound = button('audio')
   sound.title = g.sound ? '効果音を切る' : '効果音を入れる'
   sound.setAttribute('aria-label', sound.title)
   sound.querySelector('img')!.src = url(g.sound ? 'audio' : 'mute')
   const pause = button('pause')
-  pause.title = g.paused ? '再生' : '一時停止'
+  pause.title = g.paused && !world.express ? '再生' : '一時停止'
   pause.setAttribute('aria-label', pause.title)
-  pause.classList.toggle('paused', g.paused)
+  pause.classList.toggle('paused', g.paused && !world.express)
   for (const n of [1, 2, 5])
-    button('speed:' + n).setAttribute('aria-pressed', String(g.speed === n && !g.paused))
+    button('speed:' + n).setAttribute(
+      'aria-pressed',
+      String(world.express ? n === 5 : g.speed === n && !g.paused),
+    )
   for (const kind of ['tank', 'rack'] as const) button(kind).classList.toggle('selected', world.mode === kind)
   button('care').classList.toggle(
     'dot',
@@ -111,11 +149,23 @@ export function updateHUD(g: Game, world: World) {
     const cost = price(g, k)
     const full = count >= capacity(g, k)
     const label = k === 'rack' ? 'サーバー' : 'クルマエビの水槽'
-    const name = full ? '増築する' : '空き区画に建設'
-    const reason = full ? '空きなし' : cost > g.money ? 'あと ' + yen(cost - g.money) : '＋ を選択'
-    const content = `<div class="place panel"><span><b>${label}　${yen(cost)}</b><small>${reason}</small></span>
+    const name = full ? '増築する' : world.pin !== undefined ? 'ここに建設' : 'おまかせ建設'
+    const reason = full ? '空きなし' : cost > g.money ? 'あと ' + yen(cost - g.money) : buildEffect(g, k)
+    const low = k === 'tank' && h.free < species[0].heat && !full && cost <= g.money
+    const hint =
+      cost > g.money && g.paused && !g.guide.show
+        ? action('pause', '時間を動かす', reason + '　再生 ›', 'heat-suggestion')
+        : low
+          ? action(heatFix(g).key, heatFix(g).label, reason + ' ›', 'heat-suggestion')
+          : '<small>' + reason + '</small>'
+    const content = `<div class="place panel"><span><b>${label}　${yen(cost)}</b>${hint}</span>
    ${action(full ? 'expand' : 'quick', name, name, 'primary')}${action('cancel', '建設をやめる', '×', 'close')}</div>`
-    if ($('placing').innerHTML !== content) $('placing').innerHTML = content
+    if ($('placing').dataset.key !== content) {
+      $('placing').innerHTML = content
+      $('placing').dataset.key = content
+    }
+    const quick = $('placing').querySelector<HTMLButtonElement>('[data-action="quick"]')
+    if (quick) quick.disabled = cost > g.money
   }
   const floors = $('floors')
   floors.hidden = g.floors === 1

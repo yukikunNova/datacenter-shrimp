@@ -1,3 +1,4 @@
+import { MAN } from './money.ts'
 import { start, capacity, DEBT, PERIOD, type Game } from './game.ts'
 import { species } from './species.ts'
 
@@ -10,8 +11,27 @@ export function decode(data: string | null): Game | null {
   if (!data) return null
   try {
     const g = JSON.parse(data, (k, v) => (k === '__proto__' ? undefined : v)) as Game
+    if (g.version === 1) {
+      // v1の金額だけを移す。水槽、図鑑、日数、返済の割合はそのまま。
+      for (const field of ['money', 'debt', 'sales', 'fees', 'careCost', 'today', 'record'] as const) {
+        if (!count(g[field])) return null
+        g[field] *= MAN
+      }
+      for (const row of g.receipts) {
+        if (!count(row.value)) return null
+        row.value *= MAN
+      }
+      g.order = start().order
+      g.guide = {
+        ...start().guide,
+        show: g.stage < 3,
+        fed: g.feeder && g.careCost > 0,
+        cleaned: g.filter > 1,
+      }
+      g.version = 2
+    }
     if (
-      g.version !== 1 ||
+      g.version !== 2 ||
       ![
         g.time,
         g.record,
@@ -33,9 +53,18 @@ export function decode(data: string | null): Game | null {
     )
       return null
     if (
-      ![g.continuous, g.feeder, g.auto, g.paused, g.sound, g.readStory].every(
-        (x) => typeof x === 'boolean',
-      ) ||
+      ![
+        g.guide.show,
+        g.guide.fed,
+        g.guide.cleaned,
+        g.guide.paid,
+        g.continuous,
+        g.feeder,
+        g.auto,
+        g.paused,
+        g.sound,
+        g.readStory,
+      ].every((x) => typeof x === 'boolean') ||
       ![1, 2, 5].includes(g.speed)
     )
       return null
@@ -53,6 +82,37 @@ export function decode(data: string | null): Game | null {
       return null
     if (![g.book, g.waiting].every((a) => Array.isArray(a) && a.length === species.length && a.every(count)))
       return null
+    if (
+      (g.order.id !== -1 && !validID(g.order.id)) ||
+      !count(g.order.count) ||
+      !count(g.order.completed) ||
+      g.order.count > g.shipped
+    )
+      return null
+    const receipt = g.guide.receipt
+    if (
+      receipt !== null &&
+      (!validID(receipt.id) ||
+        ![receipt.count, receipt.time, receipt.value, receipt.gold].every(count) ||
+        !receipt.count ||
+        receipt.count > g.shipped ||
+        receipt.time > g.time ||
+        receipt.gold > receipt.count ||
+        receipt.value > g.sales)
+    )
+      return null
+    if (receipt) {
+      if (
+        !Array.isArray(receipt.rows) ||
+        !receipt.rows.every(
+          (r) => validID(r.id) && r.time === receipt.time && [r.value, r.count, r.gold].every(count),
+        )
+      )
+        return null
+      for (const key of ['value', 'count', 'gold'] as const)
+        if (receipt.rows.reduce((n, r) => n + r[key], 0) !== receipt[key]) return null
+    }
+    if (g.guide.paid && (!receipt || g.guide.show)) return null
     if (g.book.reduce((a, b) => a + b, 0) !== g.shipped) return null
     if (
       !Array.isArray(g.receipts) ||

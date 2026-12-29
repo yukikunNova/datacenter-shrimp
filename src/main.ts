@@ -1,11 +1,15 @@
+import { accept, collectOrder, cancelOrder, delivered } from './orders.ts'
 import './style.css'
 import './panels.css'
+import './guide.css'
 import {
   start,
   price,
   summary,
-  quest,
-  claim,
+  claimReady,
+  nextStep,
+  settleOpening,
+  income,
   repay,
   capacity,
   tick,
@@ -24,7 +28,7 @@ import {
 } from './game.ts'
 import { species } from './species.ts'
 import { session, decode } from './save.ts'
-import { layout, updateHUD, action, $, yen, number } from './hud.ts'
+import { layout, updateHUD, action, $, yen } from './hud.ts'
 import { World } from './world.ts'
 import { view } from './views.ts'
 import { icon } from './icons.ts'
@@ -199,6 +203,8 @@ function replaceGame(state: Game) {
   Object.assign(g, state)
   close()
   world.floor = 1
+  world.pin = undefined
+  world.express = false
   world.view = 0
   world.mode = undefined
   world.events = []
@@ -269,7 +275,7 @@ function place(kind: Kind, id: number) {
   beep('build')
   message(
     kind === 'rack'
-      ? 'サーバー稼働！　排熱 +10 kW'
+      ? '利用料 +' + yen(income(g, { id, level: 1 }) * (g.boost ? 2 : 1)) + '/秒　排熱 +10 kW'
       : summary(g).free < 0
         ? '水槽完成！ 排熱が足りないので「熱転送」を確認'
         : 'クルマエビを飼育開始！ 水槽を押してお世話',
@@ -289,8 +295,8 @@ function select(t: Target) {
     return
   }
   if (t.empty) {
-    if (world.mode === t.kind) act('place:' + t.kind + ':' + t.id)
-    else act(t.kind)
+    if (world.mode !== t.kind || world.pin !== undefined) act('pin:' + t.kind + ':' + t.id)
+    else act('place:' + t.kind + ':' + t.id)
   } else act('unit:' + t.kind + ':' + t.id)
 }
 function act(key: string) {
@@ -302,12 +308,74 @@ function act(key: string) {
   const [cmd, a, b] = key.split(':')
   const n = Number(a),
     id = Number(b)
+  if (!['plus', 'minus', 'quick', 'pin', 'audio', 'pause', 'speed'].includes(cmd)) world.pin = undefined
   switch (cmd) {
+    case 'accept':
+      if (accept(g, n)) {
+        refresh('注文を受けました！')
+        beep('build')
+      }
+      break
+    case 'collectOrder': {
+      const total = collectOrder(g)
+      if (total) {
+        close()
+        celebrate()
+        message('注文達成！ お礼 +' + yen(total))
+      }
+      break
+    }
+    case 'cancelOrder':
+      if (cancelOrder(g)) {
+        close()
+        show('orders')
+      }
+      break
+    case 'pin':
+      world.pin = id
+      world.mode = a as Kind
+      break
+    case 'skipGuide':
+      g.guide.show = false
+      world.express = false
+      world.mode = undefined
+      message('設定からガイドを再開できます')
+      break
+    case 'resumeGuide':
+      g.guide.show = true
+      close()
+      break
+    case 'express':
+      if (nextStep(g) === 'ship') {
+        world.express = true
+        last = performance.now()
+      }
+      break
+    case 'stopExpress':
+      world.express = false
+      break
+    case 'settle': {
+      if (settleOpening(g, a === 'pay')) {
+        const wins = claimReady(g)
+        close()
+        const suffix = wins.length ? '　報酬 +' + yen(wins.reduce((n, w) => n + w.reward, 0)) : ''
+        message(
+          (a === 'pay' ? (g.debt ? '返済成功！ 残り' + yen(g.debt) : '借金完済！') : '設備資金 +1億円') +
+            suffix,
+        )
+        world.express = false
+        celebrate()
+        beep('build')
+      }
+      break
+    }
     case 'pause':
-      g.paused = !g.paused
+      g.paused = world.express || !g.paused
+      world.express = false
       last = performance.now()
       break
     case 'speed':
+      world.express = false
       g.speed = n
       g.paused = false
       last = performance.now()
@@ -377,17 +445,22 @@ function act(key: string) {
       place(a as Kind, id)
       break
     case 'quick':
-      if (world.mode) place(world.mode, firstFree(world.mode))
+      if (world.mode) place(world.mode, world.pin ?? firstFree(world.mode))
+      world.pin = undefined
       break
     case 'jump':
       close()
-      act(a)
+      world.mode = undefined
+      act(a === 'dream' ? 'book:-1:dream' : a)
       return
     case 'mission': {
-      const q = quest(g)
-      if (claim(g)) {
+      const wins = claimReady(g)
+      if (wins.length) {
+        const total = wins.reduce((n, w) => n + w.reward, 0)
         beep('build')
-        message('ミッション達成！　+' + yen(q.reward))
+        message(
+          (wins.length === 1 ? wins[0].name + ' 達成！' : wins.length + '件達成！') + '　+' + yen(total),
+        )
       } else show('mission')
       break
     }
@@ -420,13 +493,22 @@ function act(key: string) {
     case 'clean': {
       const target = a === undefined ? undefined : n
       const { units, cost } = careQuote(g, cmd, target)
+      const meter = cmd === 'feed' ? 'food' : 'water'
+      const guidedFeed = g.guide.show && cmd === 'feed' && nextStep(g) === 'feed'
+      const previous = Math.floor(units.reduce((n, t) => n + t[meter], 0) / Math.max(1, units.length))
       if (care(g, cmd, target)) {
         for (const t of units) world.effect('tank', t.id, cmd)
-        close()
+        if (guidedFeed && nextStep(g) === 'clean') {
+          refresh()
+          $('body').scrollTop = 0
+        } else close()
         message(
           units.length +
             '基' +
-            (cmd === 'feed' ? 'に餌をあげました' : 'の水をろ過しました') +
+            (units.length > 1 ? ' 平均' : ' ') +
+            (cmd === 'feed' ? '満腹度 ' : '水質 ') +
+            previous +
+            '% → 100%' +
             '　−' +
             yen(cost),
         )
@@ -530,19 +612,32 @@ controls(world, select, act)
 function frame(at: number) {
   const dt = Math.max(0, Math.min(1, (at - last) / 1000))
   last = at
-  if (!document.hidden && !dialog.open && !g.paused) {
+  if (!document.hidden && !dialog.open && (!g.paused || world.express)) {
     now += dt * (reduce.matches ? 0.3 : 1)
-    sub += dt * g.speed
+    sub += dt * (world.express ? 5 : g.speed)
     const seconds = Math.floor(sub)
     if (seconds > 0) {
       sub -= seconds
       const { debt, sales, gold, record, shipped } = g,
         open = unlocked(g)
-      tick(g, seconds)
+      const awaiting = nextStep(g) === 'ship',
+        wasDelivered = delivered(g)
+      if (world.express) {
+        for (let i = 0; i < seconds && !g.guide.receipt; i++) tick(g)
+      } else tick(g, seconds)
+      if (awaiting && g.guide.receipt) {
+        world.express = false
+        persist()
+        if (g.guide.show) celebrate(false)
+      }
       if (g.sales > sales) reward(g.sales - sales, g.gold > gold)
       if (g.debt === 0 && debt > 0) {
         celebrate()
         message('借金完済！ 宇宙一の養殖場を目指そう')
+      } else if (!wasDelivered && delivered(g)) {
+        celebrate()
+        message('注文達成！ お礼を受け取ろう')
+        persist()
       } else if (!shipped && g.shipped) {
         celebrate(false)
         message('初出荷！ ' + species[g.receipts[0].id].name + 'を図鑑に登録')
@@ -568,6 +663,8 @@ document.addEventListener('visibilitychange', () => {
 })
 window.addEventListener('pagehide', persist)
 if (warning) message(warning)
+else if (current.source && JSON.parse(current.source).version === 1)
+  message('金額を1万倍に更新。返済率と設備はそのままです')
 else if (rival) message('日商 ' + yen(rival) + ' に挑戦！ 記録は「経営」で確認')
 update()
 world.draw(0)

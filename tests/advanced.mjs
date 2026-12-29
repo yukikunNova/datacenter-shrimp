@@ -23,7 +23,7 @@ const reset = async (g) => {
 }
 try {
   const g = start()
-  g.money = 2e7
+  g.money = 2e11
   g.paused = true
   tick(g, 250)
   await reset(g)
@@ -54,14 +54,14 @@ try {
   await shot('expand')
   await press(/フロアを追加/)
   await shot('floor')
-  await tap('空き区画に建設')
+  await tap('おまかせ建設')
   assert.ok((await state()).racks.some((r) => r.id >= 6))
   await shot('floor-built')
   await tap('下の階')
   await tap('増築')
   await press(/養殖場を拡張/)
   await shot('farm')
-  await tap('空き区画に建設')
+  await tap('おまかせ建設')
   await tap('中央に戻す')
   await tap('上の階')
   for (let i = 0; i < 4; i++) {
@@ -82,7 +82,7 @@ try {
   await tap('設定')
   await press('最初からやり直す')
   await press('初期化する')
-  assert.equal((await state()).debt, 3000000)
+  assert.equal((await state()).debt, 30000000000)
   await tap('設定')
   page.once('dialog', (d) => d.accept())
   await page.locator('input[type=file]').setInputFiles(await download.path())
@@ -92,15 +92,15 @@ try {
   await press(/連続建設/)
   await tap('閉じる')
   await tap('水槽')
-  await tap('空き区画に建設')
-  await tap('空き区画に建設')
+  await tap('おまかせ建設')
+  await tap('おまかせ建設')
   await tap('建設をやめる')
   assert.equal((await state()).tanks.length, 6)
   await tap('シェア')
   const link = await page.getByRole('link', { name: /に投稿/ }).getAttribute('href')
   const record = (await state()).record
   assert.ok(record > 0)
-  assert.ok(new URL(link).searchParams.get('url').endsWith('?record=' + record))
+  assert.ok(new URL(link).searchParams.get('url').includes('?record=' + record))
   await shot('record')
   await tap('閉じる')
   console.log('飼育、図鑑、増築、返済、セーブの往復を確認')
@@ -121,7 +121,7 @@ try {
   }
   await page.setViewportSize({ width: 1366, height: 768 })
   const late = start()
-  late.money = 5e9
+  late.money = 5e13
   late.paused = true
   tick(late, 35000)
   for (let i = 0; i < 20; i++) {
@@ -137,7 +137,7 @@ try {
   await tap('増築')
   await press(/養殖場を拡張/)
   await shot('distant')
-  await tap('空き区画に建設')
+  await tap('おまかせ建設')
   const last = (await state()).tanks.at(-1)
   assert.ok(last.id >= 86)
   await page.mouse.click(682, 376)
@@ -147,7 +147,7 @@ try {
   await tap('中央に戻す')
   await tap('増築')
   await press(/フロアを追加/)
-  await tap('空き区画に建設')
+  await tap('おまかせ建設')
   assert.ok((await state()).racks.at(-1).id >= 126)
   await shot('skyscraper')
   await page.locator('#boost').click()

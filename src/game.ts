@@ -1,3 +1,4 @@
+import { MAN, OKU } from './money.ts'
 import { species } from './species.ts'
 
 export type Kind = 'rack' | 'tank'
@@ -5,13 +6,13 @@ export type Extension = 'floor' | 'farm'
 export type Rack = { id: number; level: number }
 export type Tank = Rack & { species: number; progress: number; food: number; water: number }
 export type Sale = { id: number; count: number; gold: number; value: number; time: number }
-export const DEBT = 3000000
+export const DEBT = 300 * OKU
 export const PERIOD = 8
 export function start() {
   return {
-    version: 1,
+    version: 2,
     time: 0,
-    money: 12000,
+    money: 12000 * MAN,
     debt: DEBT,
     auto: false,
     fees: 0,
@@ -48,6 +49,14 @@ export function start() {
     continuous: false,
     sound: true,
     readStory: false,
+    order: { id: -1, count: 0, completed: 0 },
+    guide: {
+      show: true,
+      fed: false,
+      cleaned: false,
+      paid: false,
+      receipt: null as (Sale & { rows: Sale[] }) | null,
+    },
   }
 }
 export type Game = ReturnType<typeof start>
@@ -61,13 +70,13 @@ export function slots(g: Game, kind: Kind) {
 export function price(g: Game, kind: Kind | Extension) {
   switch (kind) {
     case 'rack':
-      return 3000 + Math.max(0, g.racks.length - 5) * 350
+      return (3000 + Math.max(0, g.racks.length - 5) * 350) * MAN
     case 'tank':
-      return 2500 + Math.max(0, g.tanks.length - 3) * 500
+      return (2500 + Math.max(0, g.tanks.length - 3) * 500) * MAN
     case 'floor':
-      return 12000 * g.floors
+      return 12000 * MAN * g.floors
     case 'farm':
-      return 10000 * g.farms
+      return OKU * g.farms
   }
 }
 export function buy(g: Game, kind: Kind, id: number, breed = 0) {
@@ -78,7 +87,7 @@ export function buy(g: Game, kind: Kind, id: number, breed = 0) {
     g.racks.push({ id, level: 1 })
   } else {
     if (!species[breed] || breed >= unlocked(g) || g.tanks.some((t) => t.id === id)) return false
-    g.tanks.push({ id, level: 1, species: breed, progress: 0, food: 100, water: 100 })
+    g.tanks.push({ id, level: 1, species: breed, progress: 0, food: 55, water: 100 })
   }
   g.money -= cost
   return true
@@ -92,7 +101,7 @@ export function expand(g: Game, kind: Extension) {
   return true
 }
 export function upgradeCost(level: number) {
-  return 4000 * level ** 2
+  return 4000 * MAN * level ** 2
 }
 export function upgrade(g: Game, kind: Kind, id: number) {
   const target = (kind === 'rack' ? g.racks : g.tanks).find((i) => i.id === id)
@@ -128,7 +137,7 @@ export function demand(t: Tank) {
   return species[t.species].heat + 2 * (t.level - 1)
 }
 export function income(g: Game, r: Rack) {
-  return r.level * (12 + bonus(g) * 2)
+  return r.level * (12 + bonus(g) * 2) * MAN
 }
 export function summary(g: Game) {
   const heat = g.racks.reduce((n, r) => n + r.level * 10, 0)
@@ -149,7 +158,7 @@ function needed(t: Tank, action: Care) {
 }
 export function careQuote(g: Game, action: Care, id?: number) {
   const units = g.tanks.filter((t) => (id === undefined || t.id === id) && needed(t, action))
-  return { units, cost: units.length * (action === 'feed' ? 120 : 180) }
+  return { units, cost: units.length * (action === 'feed' ? 120 : 180) * MAN }
 }
 function feed(t: Tank) {
   t.water = Math.max(20, t.water - 3 - t.food * 0.09)
@@ -160,6 +169,8 @@ export function care(g: Game, action: Care, id?: number) {
   if (!units.length || cost > g.money) return false
   g.money -= cost
   g.careCost += cost
+  if (action === 'feed') g.guide.fed = true
+  else g.guide.cleaned = true
   for (const t of units) {
     if (action === 'feed') feed(t)
     else t.water = 100
@@ -167,8 +178,8 @@ export function care(g: Game, action: Care, id?: number) {
   return true
 }
 export function improveFilter(g: Game) {
-  if (g.filter >= 3 || g.money < g.filter * 8000) return false
-  g.money -= g.filter * 8000
+  if (g.filter >= 3 || g.money < g.filter * 8000 * MAN) return false
+  g.money -= g.filter * 8000 * MAN
   g.filter++
   return true
 }
@@ -211,6 +222,7 @@ function ship(g: Game) {
     }
     const value =
       species[id].price * (count + gold * 4) * (Math.floor((g.time - 1) / 60) % 5 === id % 5 ? 2 : 1)
+    if (g.order.id === id) g.order.count += count
     g.shipped += count
     g.sales += value
     g.book[id] += count
@@ -219,6 +231,16 @@ function ship(g: Game) {
     receipts.push({ id, count, gold, value, time: g.time })
     receive(g, value)
   })
+  if (receipts.length && nextStep(g) === 'ship') {
+    const primary = receipts.reduce((p, r) => (p.value > r.value ? p : r))
+    g.guide.receipt = {
+      ...primary,
+      rows: [...receipts],
+      count: receipts.reduce((n, r) => n + r.count, 0),
+      value: receipts.reduce((n, r) => n + r.value, 0),
+      gold: receipts.reduce((n, r) => n + r.gold, 0),
+    }
+  }
   if (receipts.length)
     g.receipts = [...receipts.sort((a, b) => b.gold - a.gold || b.value - a.value), ...g.receipts].slice(
       0,
@@ -232,16 +254,17 @@ export function tick(g: Game, seconds = 1) {
     delivery = allocate(g, totals)
   for (let i = 0; i < seconds; i++) {
     g.time++
-    const fee = (totals.heat / 10) * (12 + bonus(g) * 2) * (g.boost ? 2 : 1)
+    const fee = (totals.heat / 10) * (12 + bonus(g) * 2) * MAN * (g.boost ? 2 : 1)
     receive(g, fee)
     g.fees += fee
     g.tanks.forEach((t, k) => {
       t.food = Math.max(0, t.food - 1)
       const waste = (t.food > 0 ? 0.5 : 0.27) + 0.08 * (t.level - 1)
       t.water = Math.max(20, Math.min(100, t.water + 0.18 + (g.filter - 1) * 0.54 - waste))
-      if (g.feeder && t.food <= 35 && g.money >= 120) {
-        g.money -= 120
-        g.careCost += 120
+      if (g.feeder && t.food <= 35 && g.money >= 120 * MAN) {
+        g.money -= 120 * MAN
+        g.careCost += 120 * MAN
+        g.guide.fed = true
         feed(t)
       }
       t.progress += growth(t, delivery[k]) * (g.boost ? 3 : 1)
@@ -260,7 +283,7 @@ export function tick(g: Game, seconds = 1) {
     else g.charge = Math.min(100, g.charge + 1 + Math.min(4, Math.max(0, totals.free) / 10))
   }
 }
-export function quest(g: Game) {
+export function quest(g: Game, stage = g.stage) {
   const distinct = g.book.filter(Boolean).length
   const tasks: [string, number, number, number][] = [
     ['サーバーを1台増やそう', g.racks.length - 5, 1, 1500],
@@ -271,21 +294,21 @@ export function quest(g: Game) {
     ['空想の生き物を出荷しよう', g.book.some((n, id) => n > 0 && species[id].dream) ? 1 : 0, 1, 4000],
     ['サーバー棟を2階にしよう', g.floors, 2, 5500],
     ['養殖場を拡張しよう', g.farms, 2, 6000],
-    ['借金を10万円返そう', DEBT - g.debt, 100000, 10000],
+    ['借金を10億円返そう', DEBT - g.debt, 10 * OKU, 10000],
     ['図鑑に10種登録しよう', distinct, 10, 20000],
     ['金色の生き物を出荷しよう', g.gold, 3, 30000],
     ['サーバーを20台にしよう', g.racks.length, 20, 40000],
     ['借金を完済しよう', DEBT - g.debt, DEBT, 100000],
     ['生き物図鑑を完成させよう', distinct, 100, 1000000],
   ]
-  const round = g.stage - tasks.length + 1
-  const [name, current, goal, reward] = tasks[g.stage] ?? [
+  const round = stage - tasks.length + 1
+  const [name, current, goal, reward] = tasks[stage] ?? [
     '宇宙一の養殖場へ',
     g.shipped,
     2000 * round,
     100000 * round,
   ]
-  return { name, current: Math.min(goal, current), goal, reward, ready: current >= goal }
+  return { name, current: Math.min(goal, current), goal, reward: reward * MAN, ready: current >= goal }
 }
 export function claim(g: Game) {
   const q = quest(g)
@@ -293,4 +316,42 @@ export function claim(g: Game) {
   g.money += q.reward
   g.stage++
   return true
+}
+
+// 建設やお世話の順は自由。スキップ中の成果も、実際に行った操作から判断する。
+export function nextStep(g: Game) {
+  if (g.guide.paid) return 'complete'
+  if (g.racks.length < 6) return 'rack'
+  if (g.tanks.length < 4) return 'tank'
+  if (!g.guide.fed) return 'feed'
+  if (!g.guide.cleaned && g.filter < 2) return 'clean'
+  return g.guide.receipt ? 'invoice' : 'ship'
+}
+
+export function settleOpening(g: Game, pay: boolean) {
+  if (nextStep(g) !== 'invoice' || (pay && g.debt === 0)) return false
+  g.guide.paid = true
+  g.guide.show = false
+  g.money += OKU
+  if (pay) repay(g, OKU)
+  return true
+}
+
+export function readyQuests(g: Game) {
+  const list: ReturnType<typeof quest>[] = []
+  // 通常ミッションをまとめて受領。繰り返し目標は一回分ずつ。
+  for (let i = g.stage; ; i++) {
+    const q = quest(g, i)
+    if (!q.ready) break
+    list.push(q)
+    if (i >= 13) break
+  }
+  return list
+}
+
+export function claimReady(g: Game) {
+  const list = readyQuests(g)
+  g.money += list.reduce((n, item) => n + item.reward, 0)
+  g.stage += list.length
+  return list
 }

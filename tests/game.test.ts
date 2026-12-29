@@ -62,7 +62,7 @@ test('建設は空き区画にだけ可能で費用と発熱が変わる', () =>
 })
 test('宇宙熱転送は別の階にも届き、熱不足のときに配分を変更できる', () => {
   const g = start()
-  g.money = 1e6
+  g.money = 1e10
   for (const id of slots(g, 'tank')) if (!g.tanks.some((t) => t.id === id)) buy(g, 'tank', id)
   const before = allocate(g)
   assert.ok(before.every((n) => n < 1))
@@ -115,7 +115,7 @@ test('目標の二重取りを防ぎ、余熱のブーストが切れる', () =>
 })
 test('階・養殖場に固定上限がなく、拡張後も選択できる', () => {
   const g = start()
-  g.money = 1e14
+  g.money = 1e15
   for (let i = 0; i < 200; i++) {
     assert.ok(expand(g, 'floor'))
     assert.ok(expand(g, 'farm'))
@@ -200,7 +200,7 @@ test('倍速と等速で集荷・配分結果が変わらない', () => {
   for (const x of [g, fast]) {
     x.feeder = true
     x.auto = true
-    x.debt = 2400100
+    x.debt = 24001000000
     x.charge = 100
     burst(x)
   }
@@ -310,7 +310,7 @@ test('新規ゲームから100種の出荷、完済、完済後の経営に到�
     tick(g)
     if (i % 5) continue
     if (g.charge === 100) burst(g)
-    if (g.filter === 1 && g.money > 10000) improveFilter(g)
+    if (g.filter === 1 && g.money > 100000000) improveFilter(g)
     else if (summary(g).free < 10) {
       if (capacity(g, 'rack') === g.racks.length) expand(g, 'floor')
       else buy(g, 'rack', g.racks.length)
