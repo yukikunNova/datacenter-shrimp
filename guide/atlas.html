@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#07091b" />
+    <title>生き物図鑑 100種｜エビデータセンター</title>
+    <meta
+      name="description"
+      content="ゲーム内の全100種類をドット絵付きで紹介。飼育数、売上、必要な熱と出荷回数を比較できます。"
+    />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="生き物図鑑 100種｜エビデータセンター" />
+    <meta
+      property="og:description"
+      content="ゲーム内の全100種類をドット絵付きで紹介。飼育数、売上、必要な熱と出荷回数を比較できます。"
+    />
+    <meta property="og:image" content="https://yukikunnova.github.io/datacenter-shrimp/preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://yukikunnova.github.io/datacenter-shrimp/guide/atlas.html" />
+    <link rel="icon" href="/shrimp.png" />
+    <link rel="stylesheet" href="./guide.css" />
+    <script type="module" src="./navigation.ts"></script>
+  </head>
+  <body>
+    <!--masthead-->
+    <main id="main" class="wrap">
+      <section class="encyclopedia">
+        <p class="kicker">FIELD GUIDE　/　05　　実在種 50 ・ 空想種 50</p>
+        <h1>生き物図鑑 <span>100種</span></h1>
+        <p>
+          次の水槽を選ぶなら、必要な熱と通常売上を見比べてください。解放の条件は累計の出荷匹数ではなく、出荷済みの水槽何基分かで決まります。ここでは未解放の生き物も掲載しています。
+        </p>
+        <p class="caption">
+          温度、価格、数量はゲーム内の設定です。通常売上は1水槽分の原価・運送費を引く前の金額です。
+        </p>
+        <form id="find" hidden>
+          <label>名前で探す<input type="search" name="keyword" placeholder="例　えび" /></label>
+          <label
+            >種類<select name="type">
+              <option value="all">すべて</option>
+              <option value="real">実在種</option>
+              <option value="dream">空想種</option>
+            </select></label
+          >
+          <label
+            >並べ替え<select name="order">
+              <option value="id">解放順</option>
+              <option value="heat">必要な熱が少ない順</option>
+              <option value="value">通常売上が高い順</option>
+            </select></label
+          >
+          <button type="reset">条件をクリア</button>
+          <output id="count">100 / 100種</output>
+        </form>
+        <p id="empty" hidden>該当する生き物がいません。名前の一部で検索してみてください。</p>
+        <div id="species"><!--species--></div>
+        <a class="next" href="index.html">ガイドの最初に戻る　→</a>
+      </section>
+      <script type="module" src="./atlas.ts"></script>
+    </main>
+    <!--colophon-->
+  </body>
+</html>

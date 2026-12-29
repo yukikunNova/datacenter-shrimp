@@ -1,6 +1,6 @@
 import { labPanel, robots } from './lab.ts'
 import { balance, speedBonus } from './research.ts'
-import { ranking, onlineView } from './ranking.ts'
+import { ranking, onlineView, trial } from './ranking.ts'
 import { offers, customer, orderGoal, orderReward, delivered } from './orders.ts'
 import { careHint, heatFix } from './guide.ts'
 import { MAN, OKU } from './money.ts'
@@ -413,6 +413,16 @@ function projections(g: Game, plan: Plan) {
   return `<div class="plan-preview"><b>電気代引き後 +${yen(stats.rate - stats.power)}/${plan === 'opening' ? '秒' : '3秒'}</b><span class="${available < 0 ? 'warn' : 'cyan'}">排熱 ${stats.heat} kW ・ ${available < 0 ? -available + ' kW不足' : '余り ' + available + ' kW'}</span></div>
  <small>種苗・運送費　通常売価の${cfg.stock}%</small>`
 }
+function settlementReading(g: Game) {
+  if (trial || g.guide.show || dayNumber(g) < 2) return ''
+  const item =
+    !g.lab.feed || !g.lab.clean
+      ? ['automation', '毎日のお世話を自動化する方法']
+      : dayNumber(g) % 2 === 0
+        ? ['contracts', '利益が残る契約の選び方']
+        : ['records', '完済を早めた2つの経営例']
+  return `<a class="reading" href="./guide/${item[0]}.html?from=game" target="_blank" rel="noopener noreferrer">経営ガイド　${item[1]}　↗</a><div id="settlementEnd"></div>`
+}
 function daily(g: Game): Panel {
   const d = g.day
   const profit = netProfit(d)
@@ -460,7 +470,7 @@ function daily(g: Game): Panel {
  ${deal('cloud', 'サーバーの収入重視', '<p>高収入で安定。冷却に熱を使うので、水槽の成長が遅くなることがあります。</p>')}
  ${deal('farm', '養殖のコストを節約', '<p>利用料は控えめ。水槽にたくさん熱を送れて、出荷の手取りが増えます。</p>')}
  ${deal('rush', target.name + 'を' + quantity(rush.goal) + '出荷', `<p>水槽3基分。保証金 ${yen(rush.deposit)}を前払い。達成で${yen(rush.reward)}入金、未達なら保証金は戻りません。</p>`)}
- </div>`
+ </div>${settlementReading(g)}`
      : `<p>開業日は1分、翌日から1日3分です。契約が終わると決算で時間が止まり、翌日の営業方針を選べます。</p>
  ${projections(g, d.plan)}
  ${btn('stats', '経営と出荷を見る')}`
@@ -771,6 +781,10 @@ export function view(g: Game, key: string): Panel {
   ${group(btn('export', '書き出す'), btn('import', '読み込む'))}
   <input hidden type="file" accept=".json,application/json" id="file">
   ${btn('reset', '最初からやり直す', 'subtle')}
+  <nav class="manual-links" aria-label="ゲームの情報">
+   <a href="./guide/?from=game" target="_blank" rel="noopener noreferrer">宇宙養殖ガイド ↗</a>
+   <a href="./guide/privacy.html?from=game" target="_blank" rel="noopener noreferrer">プライバシーと広告 ↗</a>
+  </nav>
   <small>エビデータセンター　v1.2　温度や成長時間はゲーム内の設定です。</small>`,
       }
   }

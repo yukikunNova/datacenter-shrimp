@@ -12,6 +12,9 @@ import './style.css'
 import './panels.css'
 import './guide.css'
 import './lab.css'
+import './sponsor.css'
+import campaign from './sponsor-config.json'
+import { setupSponsor } from './sponsor.ts'
 import {
   start,
   cadence,
@@ -56,6 +59,7 @@ const current = session(storage)
 const { game: g, warning } = current
 let conflict = false
 const world = new World(canvas, g)
+const syncSponsor = setupSponsor(world, trial, campaign)
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
 let now = 0,
   sub = 0,
@@ -104,6 +108,7 @@ function persist() {
   $('saveError').hidden = result !== 'unavailable'
 }
 function update() {
+  syncSponsor()
   updateHUD(g, world)
   dirty = true
 }
@@ -147,6 +152,7 @@ function show(key: string, mode: 'new' | 'replace' | 'back' = 'new') {
   dialog.classList.toggle('wide', !!panel.wide)
   dialog.innerHTML = `<header>${stack.length > 1 ? action('back', '戻る', '←', 'back') : icon(panel.logo)}<h2 id="heading">${panel.title}</h2><small>Ⅱ 停止中</small>${action('close', '閉じる', '×', 'close')}</header><div id="inline" role="status"></div><div class="body" id="body">${panel.body}</div>`
   if (!wasOpen) dialog.showModal()
+  syncSponsor()
   if (key === 'share') {
     const photo = makeCard(world)
     $('photo').append(photo)

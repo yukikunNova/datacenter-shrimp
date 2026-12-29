@@ -11,7 +11,10 @@
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ja_JP" />
     <meta property="og:title" content="エビデータセンター｜借金300億円。エビで返す。" />
-    <meta property="og:description" content="1水槽にエビ5万匹。排熱で育て、ロボにお世話を任せて、借金300億円を何分で返せる？" />
+    <meta
+      property="og:description"
+      content="1水槽にエビ5万匹。排熱で育て、ロボにお世話を任せて、借金300億円を何分で返せる？"
+    />
     <meta property="og:url" content="https://yukikunnova.github.io/datacenter-shrimp/" />
     <meta property="og:image" content="https://yukikunnova.github.io/datacenter-shrimp/preview.png" />
     <meta property="og:image:width" content="1200" />
@@ -24,6 +27,7 @@
     <meta name="twitter:image" content="https://yukikunnova.github.io/datacenter-shrimp/preview.png" />
     <link rel="icon" type="image/png" href="./shrimp.png" />
     <link rel="apple-touch-icon" href="./shrimp.png" />
+    <link rel="help" href="https://yukikunnova.github.io/datacenter-shrimp/guide/" />
     <title>エビデータセンター | 排熱で育てる宇宙の養殖場</title>
   </head>
   <body style="margin: 0; background: #060719">
@@ -33,7 +37,24 @@
       aria-label="宇宙のデータセンターと養殖場"
     ></canvas>
     <div id="hud"></div>
-    <noscript>遊ぶにはブラウザのJavaScriptを有効にしてください。</noscript>
+    <noscript>
+      <main
+        style="
+          position: fixed;
+          inset: 0;
+          overflow: auto;
+          padding: 8vh 7vw;
+          color: #f5f6ff;
+          background: #060719;
+          font: 16px/1.8 sans-serif;
+        "
+      >
+        <h1>エビデータセンター</h1>
+        <p>サーバーの排熱でエビを育て、300億円を返す宇宙の経営ゲームです。</p>
+        <p>遊ぶにはJavaScriptを有効にしてください。攻略記事や全100種の図鑑はこのまま読めます。</p>
+        <a href="./guide/" style="color: #60f6bb">宇宙養殖ガイド</a>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

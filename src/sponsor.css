@@ -1,0 +1,71 @@
+.manual-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+}
+.manual-links a,
+.reading {
+  color: var(--cyan);
+  font-size: 13px;
+  min-height: 40px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.reading {
+  align-self: center;
+  font-size: 12px;
+  color: var(--lite);
+}
+#settlementEnd:empty {
+  display: none;
+}
+.partner {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  width: min(100%, 480px);
+  margin: 24px auto 8px;
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+}
+.partner small {
+  font: 12px/1.6 sans-serif;
+  color: #b2c0dd;
+  overflow-wrap: anywhere;
+}
+.partner a,
+.partner img {
+  display: block;
+  width: 100%;
+}
+.partner img {
+  aspect-ratio: 3/1;
+  image-rendering: auto;
+}
+body.has-partner {
+  --rail: 290px;
+}
+.has-partner #world {
+  max-width: calc(100vw - var(--rail));
+}
+.has-partner #hud {
+  right: var(--rail);
+}
+body > .partner {
+  position: fixed;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  display: grid;
+  align-content: center;
+  width: var(--rail);
+  padding: 18px;
+  border: 0;
+  border-left: 1px solid var(--border);
+  background: #090d21;
+  margin: 0;
+}
+body:has(dialog[open]) > .partner {
+  visibility: hidden;
+}

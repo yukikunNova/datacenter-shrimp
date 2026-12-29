@@ -21,7 +21,11 @@
     "ranking": "node tests/ranking.mjs",
     "lab": "node tests/lab.mjs",
     "pacing": "node tests/pacing.ts",
-    "journey": "node tests/journey.mjs"
+    "journey": "node tests/journey.mjs",
+    "guide-art": "node scripts/guide-art.mjs",
+    "guide": "node tests/guide.mjs",
+    "banners": "node tests/banners.mjs",
+    "article-ads": "node tests/article-ads.mjs"
   },
   "devDependencies": {
     "@fontsource/dotgothic16": "^6.0.0",
