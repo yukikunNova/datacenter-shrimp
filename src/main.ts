@@ -1,32 +1,34 @@
-import { accept, collectOrder, cancelOrder, delivered } from './orders.ts'
+import { refreshPublic, register, unpublish } from './online.ts'
+import { loadScores, validName } from './records.ts'
+import { proofOf } from './race.ts'
+import { board, makeRaceLink, scores, storeFinish, trial } from './ranking.ts'
+import { addScore, readRace } from './records.ts'
+import { command } from './race.ts'
+import { GameAudio, isQuiet, type Channel } from './audio.ts'
+import './harvest.css'
+import { orderReward, delivered } from './orders.ts'
 import './style.css'
 import './panels.css'
 import './guide.css'
 import {
   start,
+  harvestIncome,
+  dayNumber,
+  contracts,
+  netProfit,
   price,
   summary,
-  claimReady,
+  readyQuests,
   nextStep,
-  settleOpening,
   income,
-  repay,
   capacity,
   tick,
-  burst,
-  care,
   careQuote,
-  improveFilter,
-  buy,
-  expand,
-  upgrade,
-  switchSpecies,
   unlocked,
   type Game,
   type Kind,
-  type Extension,
 } from './game.ts'
-import { species } from './species.ts'
+import { species, quantity } from './species.ts'
 import { session, decode } from './save.ts'
 import { layout, updateHUD, action, $, yen } from './hud.ts'
 import { World } from './world.ts'
@@ -39,9 +41,10 @@ import { point, type Target } from './projection.ts'
 layout()
 const canvas = $<HTMLCanvasElement>('world')
 const dialog = $<HTMLDialogElement>('dialog')
+const slot = trial ? 'speedrun-' : ''
 const storage = {
-  getItem: (k: string) => localStorage.getItem(k),
-  setItem: (k: string, v: string) => localStorage.setItem(k, v),
+  getItem: (k: string) => localStorage.getItem(slot + k),
+  setItem: (k: string, v: string) => localStorage.setItem(slot + k, v),
 }
 const current = session(storage)
 const { game: g, warning } = current
@@ -55,36 +58,31 @@ let now = 0,
   dirty = true
 let alerts = 0,
   profitTimer = 0
-let sound: AudioContext | undefined
 const stack: string[] = []
 const scrolls: number[] = []
-function beep(effect = 'tap') {
-  if (!g.sound || !window.AudioContext) return
-  try {
-    if (!sound && effect === 'cash') return
-    sound ??= new AudioContext()
-    if (sound.state === 'suspended') void sound.resume()
-    const o = sound.createOscillator(),
-      v = sound.createGain(),
-      at = sound.currentTime
-    o.type = effect === 'build' ? 'triangle' : 'sine'
-    const [from, to, duration] =
-      effect === 'build' ? [165, 740, 0.15] : effect === 'cash' ? [1250, 1770, 0.11] : [540, 380, 0.055]
-    o.frequency.setValueAtTime(from, at)
-    o.frequency.exponentialRampToValueAtTime(to, at + duration)
-    v.gain.setValueAtTime(effect === 'cash' ? 0.025 : 0.065, at)
-    v.gain.exponentialRampToValueAtTime(0.0001, at + duration)
-    o.connect(v)
-    v.connect(sound.destination)
-    o.start(at)
-    o.stop(at + duration)
-  } catch {
-    /* 音声に未対応の環境でもプレイ可能 */
-  }
+function soundStatus() {
+  const label = $('musicStatus')
+  if (label) label.textContent = audio.status
+  const retry = $('retryTrack')
+  if (retry) retry.hidden = !audio.canRetry
 }
+const audio = new GameAudio(g, soundStatus)
+const beep = audio.beep.bind(audio)
+document.addEventListener(
+  'pointerup',
+  (e) => {
+    if (conflict || (e.target as Element).closest('[data-action="audio"],[data-action^="channel:"]')) return
+    audio.sync(true)
+  },
+  { capture: true },
+)
+document.addEventListener('keydown', (e) => {
+  if (!conflict && !e.repeat) audio.sync(true)
+})
 function handleConflict() {
   if (conflict) return
   conflict = true
+  audio.setHidden(true)
   dialog.classList.remove('wide')
   dialog.innerHTML =
     '<header><h2 id="heading">別のタブで更新されました</h2></header><div class="body"><p>新しいセーブを守るため、このタブの時間と自動保存を止めました。このタブの進行を残す場合は先に書き出してください。</p><button data-action="export" class="btn">このタブのデータを書き出す</button><button data-action="reload" class="btn primary">最新のセーブで開き直す</button></div>'
@@ -120,11 +118,12 @@ function celebrate(rainbow = true) {
     world.rainbow = rainbow
   }
 }
-function reward(amount: number, rare = false) {
+function reward(amount: number, count: number, rare = false) {
   const n = $('profit')
   n.style.left = Math.max(20, Math.min(80, (100 * world.truckPos.x) / world.w)) + '%'
   n.style.top = Math.max(30, Math.min(68, (100 * world.truckPos.y) / world.h)) + '%'
-  n.innerHTML = '<span>' + (rare ? '★ ' : '') + '+' + yen(amount) + '</span>'
+  n.innerHTML =
+    '<span><small>' + quantity(count) + ' 出荷</small>' + (rare ? '★ ' : '') + '+' + yen(amount) + '</span>'
   if (rare) celebrate(false)
   clearTimeout(profitTimer)
   profitTimer = window.setTimeout(() => n.replaceChildren(), 2100)
@@ -162,7 +161,10 @@ function show(key: string, mode: 'new' | 'replace' | 'back' = 'new') {
     }
   }
   $('body').scrollTop = mode === 'replace' ? y : mode === 'back' ? (scrolls.pop() ?? 0) : 0
-  if (key === 'settings') $<HTMLInputElement>('file').onchange = importFile
+  if (key === 'settings') {
+    $<HTMLInputElement>('file').onchange = importFile
+    soundStatus()
+  }
   dirty = true
 }
 function refresh(text = '') {
@@ -201,6 +203,7 @@ function download(url: string, name: string) {
 }
 function replaceGame(state: Game) {
   Object.assign(g, state)
+  audio.sync(true)
   close()
   world.floor = 1
   world.pin = undefined
@@ -259,7 +262,7 @@ function firstFree(kind: Kind) {
   return -1
 }
 function place(kind: Kind, id: number) {
-  if (!buy(g, kind, id)) {
+  if (!command(g, 'buy:' + kind + ':' + id)) {
     message(g.money < price(g, kind) ? '所持金が足りません' : 'この区画には置けません')
     return
   }
@@ -275,10 +278,14 @@ function place(kind: Kind, id: number) {
   beep('build')
   message(
     kind === 'rack'
-      ? '利用料 +' + yen(income(g, { id, level: 1 }) * (g.boost ? 2 : 1)) + '/秒　排熱 +10 kW'
+      ? '電気代引き後 +' +
+          yen(income(g, { id, level: 1 }) * (g.boost ? 2 : 1) - 100000) +
+          '/秒　排熱 +' +
+          contracts[g.day.plan].heat +
+          ' kW'
       : summary(g).free < 0
         ? '水槽完成！ 排熱が足りないので「熱転送」を確認'
-        : 'クルマエビを飼育開始！ 水槽を押してお世話',
+        : 'クルマエビ5万匹を飼育開始！ 水槽を押してお世話',
   )
 }
 function select(t: Target) {
@@ -304,21 +311,116 @@ function act(key: string) {
     if (key === 'reload') location.reload()
     if (key !== 'export') return
   }
-  beep()
+  const hadDebt = g.debt > 0
   const [cmd, a, b] = key.split(':')
+  if (!['audio', 'channel', 'retryMusic'].includes(cmd)) beep()
   const n = Number(a),
     id = Number(b)
   if (!['plus', 'minus', 'quick', 'pin', 'audio', 'pause', 'speed'].includes(cmd)) world.pin = undefined
   switch (cmd) {
+    case 'online':
+    case 'reloadOnline': {
+      world.mode = undefined
+      const result = refreshPublic()
+      if (cmd === 'online') show('online')
+      else refresh()
+      void result.then(() => {
+        if (!conflict && stack.at(-1) === 'online') refresh()
+      })
+      break
+    }
+    case 'publish': {
+      const name = $<HTMLInputElement>('onlineName').value.trim()
+      if (!validName(name)) {
+        message('表示名は12文字以内の文字・数字、ー・_- が使えます。')
+        break
+      }
+      const proof = loadScores(scores).find((r) => r.mine)?.proof || proofOf(g)
+      if (!proof) break
+      dialog.querySelector<HTMLButtonElement>('[data-action="publish"]')!.disabled = true
+      void register(name, proof)
+        .then(async (ok) => {
+          await refreshPublic()
+          if (!conflict && stack.at(-1) === 'online')
+            refresh(ok ? '完済記録を公開しました' : 'すでにより速い記録を公開しています')
+        })
+        .catch((e) => {
+          if (!conflict && stack.at(-1) === 'online')
+            refresh(
+              e.message === '409' ? 'この記録は登録済みです' : '公開に失敗しました。端末の記録は残っています',
+            )
+        })
+      break
+    }
+    case 'withdraw':
+      dialog.querySelector<HTMLButtonElement>('[data-action="withdraw"]')!.disabled = true
+      void unpublish()
+        .then(async () => {
+          await refreshPublic()
+          if (!conflict && stack.at(-1) === 'withdrawAsk') {
+            back()
+            message('公開記録を取り下げました')
+          }
+        })
+        .catch(() => {
+          if (!conflict && stack.at(-1) === 'withdrawAsk') refresh('取り下げに失敗しました')
+        })
+      break
+    case 'localRank':
+    case 'friendRank':
+      board.friends = cmd === 'friendRank'
+      refresh()
+      break
+    case 'addFriend': {
+      const guest = board.guest
+      if (guest && addScore(scores, guest.proof, guest.name, false)) {
+        board.guest = null
+        board.friends = true
+        history.replaceState(null, '', location.pathname + location.search)
+        refresh('フレンドの記録を追加しました')
+      } else message('記録を保存できませんでした')
+      break
+    }
+    case 'raceLink':
+      void makeRaceLink(g, message)
+      break
+    case 'raceCopy': {
+      const input = $<HTMLInputElement>('raceUrl')
+      input.select()
+      if (navigator.clipboard)
+        navigator.clipboard
+          .writeText(input.value)
+          .then(() => message('リンクをコピーしました'))
+          .catch(() => message('選択したリンクをコピーしてください'))
+      break
+    }
+    case 'trialMode':
+    case 'normalMode':
+      persist()
+      if (!conflict) location.assign(location.pathname + (cmd === 'trialMode' ? '?trial=1' : ''))
+      return
+    case 'daily':
+      world.mode = undefined
+      show('daily')
+      break
+    case 'plan':
+      if (command(g, key)) {
+        close()
+        sub = 0
+        world.express = false
+        g.paused = false
+        message(contracts[g.day.plan].name + 'で営業開始！')
+      }
+      break
     case 'accept':
-      if (accept(g, n)) {
+      if (command(g, key)) {
         refresh('注文を受けました！')
         beep('build')
       }
       break
     case 'collectOrder': {
-      const total = collectOrder(g)
-      if (total) {
+      const total = g.order.id >= 0 ? orderReward(g.order.id) : 0
+      if (command(g, key)) {
         close()
         celebrate()
         message('注文達成！ お礼 +' + yen(total))
@@ -326,7 +428,7 @@ function act(key: string) {
       break
     }
     case 'cancelOrder':
-      if (cancelOrder(g)) {
+      if (command(g, key)) {
         close()
         show('orders')
       }
@@ -355,8 +457,8 @@ function act(key: string) {
       world.express = false
       break
     case 'settle': {
-      if (settleOpening(g, a === 'pay')) {
-        const wins = claimReady(g)
+      const wins = readyQuests(g)
+      if (command(g, key)) {
         close()
         const suffix = wins.length ? '　報酬 +' + yen(wins.reduce((n, w) => n + w.reward, 0)) : ''
         message(
@@ -370,11 +472,19 @@ function act(key: string) {
       break
     }
     case 'pause':
+      if (g.day.closed) {
+        show('daily')
+        break
+      }
       g.paused = world.express || !g.paused
       world.express = false
       last = performance.now()
       break
     case 'speed':
+      if (g.day.closed) {
+        show('daily')
+        break
+      }
       world.express = false
       g.speed = n
       g.paused = false
@@ -405,9 +515,30 @@ function act(key: string) {
       refresh(g.continuous ? '続けて配置できます。建設欄の × で終了します' : '1台ごとに建設を終えます')
       break
     case 'audio':
-      g.sound = !g.sound
+      if (isQuiet(g)) {
+        g.sound = true
+        if (!(g.audio.effects && g.audio.effectsVolume) && !(g.audio.music && g.audio.musicVolume))
+          g.audio = start().audio
+      } else g.sound = false
+      audio.sync(true)
       if (g.sound) beep()
       if (dialog.open) refresh()
+      break
+    case 'channel': {
+      const channel = a as Channel
+      g.audio[channel] = !g.audio[channel]
+      if (g.audio[channel]) {
+        g.sound = true
+        if (channel === 'music' && !g.audio.musicVolume) g.audio.musicVolume = 35
+        if (channel === 'effects' && !g.audio.effectsVolume) g.audio.effectsVolume = 65
+      }
+      audio.sync(true)
+      if (channel === 'effects') beep()
+      refresh()
+      break
+    }
+    case 'retryMusic':
+      audio.retry()
       break
     case 'back':
       back()
@@ -454,8 +585,8 @@ function act(key: string) {
       act(a === 'dream' ? 'book:-1:dream' : a)
       return
     case 'mission': {
-      const wins = claimReady(g)
-      if (wins.length) {
+      const wins = readyQuests(g)
+      if (command(g, key)) {
         const total = wins.reduce((n, w) => n + w.reward, 0)
         beep('build')
         message(
@@ -465,7 +596,7 @@ function act(key: string) {
       break
     }
     case 'extend':
-      if (expand(g, a as Extension)) {
+      if (command(g, key)) {
         close()
         const floor = a === 'floor'
         world.floor = floor ? g.floors : 1
@@ -476,7 +607,7 @@ function act(key: string) {
       }
       break
     case 'upgrade':
-      if (upgrade(g, a as Kind, id)) {
+      if (command(g, key)) {
         close()
         world.effect(a as Kind, id, 'build')
         beep('build')
@@ -496,7 +627,7 @@ function act(key: string) {
       const meter = cmd === 'feed' ? 'food' : 'water'
       const guidedFeed = g.guide.show && cmd === 'feed' && nextStep(g) === 'feed'
       const previous = Math.floor(units.reduce((n, t) => n + t[meter], 0) / Math.max(1, units.length))
-      if (care(g, cmd, target)) {
+      if (command(g, key)) {
         for (const t of units) world.effect('tank', t.id, cmd)
         if (guidedFeed && nextStep(g) === 'clean') {
           refresh()
@@ -516,19 +647,19 @@ function act(key: string) {
       break
     }
     case 'feeder':
-      g.feeder = !g.feeder
+      command(g, key)
       refresh(g.feeder ? '満腹度が35%になったら自動で給餌します' : '自動給餌を止めました')
       break
     case 'improve':
-      if (improveFilter(g)) refresh('全水槽の循環ろ過を強化しました')
+      if (command(g, key)) refresh('全水槽の循環ろ過を強化しました')
       break
     case 'priority':
-      g.priority = n
+      command(g, key)
       refresh(n < 0 ? '全水槽で熱を分け合います' : '水槽 ' + (n + 1) + ' を優先します')
       break
     case 'boost':
     case 'burst':
-      if (burst(g)) {
+      if (command(g, 'boost')) {
         celebrate()
         close()
         beep('build')
@@ -540,7 +671,7 @@ function act(key: string) {
       $('body').scrollTop = 0
       break
     case 'change':
-      if (switchSpecies(g, id, n)) {
+      if (command(g, key)) {
         close()
         goTo('tank', id)
         world.effect('tank', id, 'clean')
@@ -548,11 +679,11 @@ function act(key: string) {
       }
       break
     case 'auto':
-      g.auto = !g.auto
+      command(g, key)
       refresh(g.auto ? '自動返済を始めました' : '自動返済を止めました')
       break
     case 'pay':
-      if (repay(g, n)) {
+      if (command(g, key)) {
         if (!g.debt) celebrate()
         refresh(g.debt ? yen(n) + ' 返済しました' : '借金完済！')
       }
@@ -574,10 +705,7 @@ function act(key: string) {
         .catch(() => message('投稿文を選択してコピーしてください'))
       break
     case 'download':
-      download(
-        dialog.querySelector('canvas')!.toDataURL(),
-        'shrimp-day-' + (Math.floor(g.time / 60) + 1) + '.png',
-      )
+      download(dialog.querySelector('canvas')!.toDataURL(), 'shrimp-day-' + dayNumber(g) + '.png')
       break
     case 'export':
       download(
@@ -589,12 +717,16 @@ function act(key: string) {
       $('file').click()
       break
     case 'resetNow':
-      replaceGame(start())
+      replaceGame({ ...start(), sound: g.sound, audio: { ...g.audio } })
       message('新しいデータセンターを開業しました')
       break
     default:
       world.mode = undefined
       show(key)
+  }
+  if (hadDebt && !g.debt && storeFinish(g)) {
+    close()
+    show('finish')
   }
   update()
   // 配置直後の連続タップでも、次の入力には最新の当たり判定を使う。
@@ -608,11 +740,24 @@ $('hud').addEventListener('click', (e) => {
   const button = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-action]')
   if (button && !button.disabled) act(button.dataset.action!)
 })
+dialog.addEventListener('input', (e) => {
+  const input = e.target as HTMLInputElement
+  const field = input.dataset.volume
+  if (field !== 'musicVolume' && field !== 'effectsVolume') return
+  g.audio[field] = input.valueAsNumber
+  $(field + 'Value').textContent = g.audio[field] + '%'
+  audio.sync(true)
+  update()
+  persist()
+})
+dialog.addEventListener('change', (e) => {
+  if ((e.target as HTMLInputElement).dataset.volume === 'effectsVolume') beep()
+})
 controls(world, select, act)
 function frame(at: number) {
   const dt = Math.max(0, Math.min(1, (at - last) / 1000))
   last = at
-  if (!document.hidden && !dialog.open && (!g.paused || world.express)) {
+  if (!document.hidden && !dialog.open && !g.day.closed && (!g.paused || world.express)) {
     now += dt * (reduce.matches ? 0.3 : 1)
     sub += dt * (world.express ? 5 : g.speed)
     const seconds = Math.floor(sub)
@@ -620,7 +765,8 @@ function frame(at: number) {
       sub -= seconds
       const { debt, sales, gold, record, shipped } = g,
         open = unlocked(g)
-      const awaiting = nextStep(g) === 'ship',
+      const cost = g.day.stock,
+        awaiting = nextStep(g) === 'ship',
         wasDelivered = delivered(g)
       if (world.express) {
         for (let i = 0; i < seconds && !g.guide.receipt; i++) tick(g)
@@ -630,10 +776,13 @@ function frame(at: number) {
         persist()
         if (g.guide.show) celebrate(false)
       }
-      if (g.sales > sales) reward(g.sales - sales, g.gold > gold)
+      if (g.sales > sales) reward(harvestIncome(g, { sales, cost }), g.shipped - shipped, g.gold > gold)
       if (g.debt === 0 && debt > 0) {
         celebrate()
-        message('借金完済！ 宇宙一の養殖場を目指そう')
+        if (storeFinish(g)) {
+          show('finish')
+          persist()
+        } else message('借金完済！ 宇宙一の養殖場を目指そう')
       } else if (!wasDelivered && delivered(g)) {
         celebrate()
         message('注文達成！ お礼を受け取ろう')
@@ -645,9 +794,18 @@ function frame(at: number) {
         message('挑戦成功！ 最高日商 ' + yen(g.record) + '　シェアで記念撮影')
       else if (record === 0 && g.record > 0) message('初日の日商 ' + yen(g.record) + '！ シェアで記録に挑戦')
       else if (unlocked(g) > open) message('図鑑で新しい5種が育成可能に！')
-      else if (g.gold > gold) message('金色の' + species[g.receipts[0].id].name + 'を出荷！ 5倍の売上')
+      else if (g.gold > gold) message('金色の' + species[g.receipts[0].id].name + 'の群れを出荷！ 5倍の売上')
       update()
-      if (g.time % 5 < seconds) persist()
+      if (g.day.closed) {
+        world.express = false
+        world.mode = undefined
+        world.pin = undefined
+        update()
+        sub = 0
+        const profit = netProfit(g.day)
+        message('本日終了　利益 ' + (profit >= 0 ? '+' : '−') + yen(Math.abs(profit)) + '　左下の決算へ')
+        persist()
+      } else if (g.time % 5 < seconds) persist()
     }
   }
   if (dirty || (!dialog.open && at - frameAt > 1000 / (reduce.matches ? 12 : 30))) {
@@ -658,13 +816,28 @@ function frame(at: number) {
   requestAnimationFrame(frame)
 }
 document.addEventListener('visibilitychange', () => {
+  audio.setHidden(document.hidden || conflict)
   if (document.hidden) persist()
   last = performance.now()
 })
-window.addEventListener('pagehide', persist)
-if (warning) message(warning)
+window.addEventListener('pagehide', () => {
+  audio.setHidden(true)
+  persist()
+})
+window.addEventListener('pageshow', () => audio.setHidden(document.hidden || conflict))
+if (location.hash.startsWith('#run=')) {
+  void readRace(location.hash).then((guest) => {
+    board.guest = guest
+    if (guest && !dialog.open) show('ranking')
+    else if (!guest) message('この完済記録は確認できませんでした')
+  })
+}
+if (trial) message('タイムアタック用の別セーブです')
+else if (warning) message(warning)
 else if (current.source && JSON.parse(current.source).version === 1)
   message('金額を1万倍に更新。返済率と設備はそのままです')
+else if (current.source && JSON.parse(current.source).version === 2)
+  message('水槽単位の出荷に更新。過去の匹数も換算しました')
 else if (rival) message('日商 ' + yen(rival) + ' に挑戦！ 記録は「経営」で確認')
 update()
 world.draw(0)

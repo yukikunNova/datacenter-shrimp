@@ -9,13 +9,14 @@ import {
   allocate,
   careQuote,
   price,
+  contracts,
   capacity,
   upgradeCost,
 } from './game.ts'
 import { yen } from './money.ts'
 import { Art, stamp, ink } from './art.ts'
 import { creature } from './creatures.ts'
-import { species } from './species.ts'
+import { species, quantity } from './species.ts'
 import type { World } from './world.ts'
 
 // ヘルメットをかぶったエビの現場主任。水槽の原画を使う。
@@ -39,11 +40,11 @@ export function buildEffect(g: Game, kind: Kind) {
   if (kind === 'rack')
     return (
       '毎秒+' +
-      yen(income(g, { id: 0, level: 1 }) * (g.boost ? 2 : 1)) +
+      yen(income(g, { id: 0, level: 1 }) * (g.boost ? 2 : 1) - 100000) +
       '　発生 ' +
       total +
       '→' +
-      (total + 10) +
+      (total + contracts[g.day.plan].heat) +
       ' kW'
     )
   const heat = species[0].heat
@@ -82,17 +83,17 @@ export function careHint(g: Game) {
 function truckInfo(g: Game) {
   const waiting = g.waiting.reduce((total, n) => total + n, 0)
   const left = PERIOD - (g.time % PERIOD)
-  if (waiting) return waiting + '匹が集荷待ち。あと' + left + '秒でトラックに積み込みます。'
+  if (waiting) return quantity(waiting) + 'が集荷待ち。あと' + left + '秒でトラックに積み込みます。'
   const rates = allocate(g)
   const next = Math.min(
     ...g.tanks.map((t, i) => Math.ceil((1 - t.progress) / growth(t, rates[i]) / (g.boost ? 3 : 1))),
   )
   return (
-    '成長が100%になると、8秒ごとのトラックが回収。' +
+    '水槽ごとに収穫し、8秒おきにトラックが回収。' +
     (next <= left ? '次の便まであと' + left + '秒。' : '飼育中です。')
   )
 }
-function instruction(g: Game, w: World) {
+export function instruction(g: Game, w: World) {
   const step = nextStep(g)
   if (step === 'complete') return null
   const index = { rack: 1, tank: 2, feed: 3, clean: 3, ship: 4, invoice: 4 }[step]
@@ -105,6 +106,13 @@ function instruction(g: Game, w: World) {
     label,
     focus,
   })
+  if (g.day.closed && step !== 'invoice')
+    return tip(
+      '本日の営業終了',
+      '契約を選ぶまで時間は止まります。続きを遊ぶには決算へ。',
+      'daily',
+      '明日の契約を選ぶ',
+    )
   if (w.mode) {
     const cost = price(g, w.mode)
     if (g.money < cost) {
@@ -128,7 +136,9 @@ function instruction(g: Game, w: World) {
         ? '下の「ここに建設」で確定。別の＋を押せば場所を変更できます。'
         : '光る＋を押すと建設。場所に迷ったら「おまかせ建設」へ。',
       '',
-      w.mode === 'rack' ? '排熱 +10 kWで水槽を温めます' : 'クルマエビの飼育が始まります',
+      w.mode === 'rack'
+        ? '排熱 +' + contracts[g.day.plan].heat + ' kW ・ 電気代引き後の収入'
+        : 'クルマエビ5万匹を飼育開始',
     )
   }
   switch (step) {
@@ -143,7 +153,7 @@ function instruction(g: Game, w: World) {
     case 'tank':
       return tip(
         '次はエビの水槽！',
-        'サーバーの熱を水槽へ自動転送。水槽を1基増やすと出荷も増えます。',
+        'サーバーの熱を水槽へ自動転送。1水槽でクルマエビ5万匹を育てよう。',
         'tank',
         '水槽を選ぶ',
         'tank',
@@ -174,6 +184,14 @@ function instruction(g: Game, w: World) {
         'care',
       )
     case 'ship':
+      if (g.tanks.every((t) => !growth(t, 1)) && !g.waiting.some(Boolean))
+        return tip(
+          '成長が止まっています',
+          '満腹度0%なら餌やり、水質30%未満ならろ過が必要です。',
+          'care',
+          '飼育を開く',
+          'care',
+        )
       return tip(
         'トラックの集荷を見よう',
         truckInfo(g),
@@ -182,8 +200,8 @@ function instruction(g: Game, w: World) {
       )
     case 'invoice':
       return tip(
-        '出荷成功！ ' + g.guide.receipt!.count + '匹',
-        '売上 ' + yen(g.guide.receipt!.value) + ' が入りました。開業祝いの1億円を受け取ろう。',
+        '出荷成功！ ' + quantity(g.guide.receipt!.count),
+        '手取りは' + yen(g.guide.receipt!.value - g.guide.receipt!.cost) + '。開業祝いの1億円を受け取ろう。',
         'invoice',
         '出荷明細を見る',
       )

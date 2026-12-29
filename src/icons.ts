@@ -134,6 +134,17 @@ function draw(a: Art, name: string) {
     for (let i = 0; i < 8; i++) r(10 + Math.cos(i * 0.785) * 8, 10 + Math.sin(i * 0.785) * 8, 5, 5, silver)
     a.oval(12, 12, 8, 8, silver)
     a.oval(12, 12, 4, 4, '#20223e')
+  } else if (name === 'trophy') {
+    p([7, 5, 2, 5, 2, 9, 6, 13, 9, 13], yellow, 2)
+    p([16, 5, 21, 5, 21, 9, 17, 13, 14, 13], yellow, 2)
+    r(6, 2, 12, 10, '#ffa832')
+    r(8, 2, 8, 12, yellow)
+    r(10, 13, 4, 6, '#ffbc3e')
+    r(5, 2, 14, 2, '#fff18d')
+    r(8, 5, 2, 5, w)
+    r(7, 18, 10, 2, yellow)
+    r(5, 20, 14, 3, '#aa5330')
+    r(9, 20, 6, 2, yellow)
   } else if (name === 'audio' || name === 'mute') {
     a.poly([1, 9, 5, 9, 11, 3, 11, 21, 5, 15, 1, 15], silver)
     if (name === 'mute') {

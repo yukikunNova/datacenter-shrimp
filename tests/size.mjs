@@ -48,9 +48,13 @@ try {
     if (state === 'orders') {
       await tap('スキップ')
       await tap('5倍速')
-      await page.waitForFunction(() => JSON.parse(localStorage.getItem('ebi-dc-v1'))?.shipped >= 4, null, {
-        timeout: 15000,
-      })
+      await page.waitForFunction(
+        () => JSON.parse(localStorage.getItem('ebi-dc-v1'))?.shipped >= 200000,
+        null,
+        {
+          timeout: 15000,
+        },
+      )
       await tap('一時停止')
     }
     for (const [width, height] of sizes) {

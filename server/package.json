@@ -1,0 +1,15 @@
+{
+  "name": "shrimp-verified-board",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test *.test.mjs",
+    "bundle": "esbuild index.mjs --platform=node --target=node24 --bundle --format=esm --outfile=dist/index.mjs"
+  },
+  "dependencies": {
+    "postgres": "4.4.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

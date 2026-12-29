@@ -5,15 +5,50 @@ export type Kind = 'rack' | 'tank'
 export type Extension = 'floor' | 'farm'
 export type Rack = { id: number; level: number }
 export type Tank = Rack & { species: number; progress: number; food: number; water: number }
-export type Sale = { id: number; count: number; gold: number; value: number; time: number }
+export type Sale = { cost: number; id: number; count: number; gold: number; value: number; time: number }
 export const DEBT = 300 * OKU
 export const PERIOD = 8
+export const DAY = 60
+export const contracts = {
+  opening: { name: '開業プラン', rate: 12, heat: 10, stock: 75 },
+  cloud: { name: 'クラウド優先', rate: 18, heat: 6, stock: 75 },
+  farm: { name: '養殖優先', rate: 11, heat: 15, stock: 50 },
+  rush: { name: '特急便', rate: 12, heat: 10, stock: 75 },
+} as const
+export type Plan = keyof typeof contracts
+export function dayLedger(plan: Plan = 'opening') {
+  return {
+    plan,
+    carried: 0,
+    closed: false,
+    fees: 0,
+    sales: 0,
+    power: 0,
+    stock: 0,
+    care: 0,
+    deposit: 0,
+    contractIncome: 0,
+    target: -1,
+    delivered: 0,
+    goal: 0,
+    reward: 0,
+  }
+}
+export function netProfit(day: ReturnType<typeof dayLedger>) {
+  return (
+    day.carried + day.fees + day.sales + day.contractIncome - day.deposit - day.power - day.stock - day.care
+  )
+}
 export function start() {
   return {
-    version: 2,
+    version: 3,
     time: 0,
     money: 12000 * MAN,
     debt: DEBT,
+    day: dayLedger(),
+    prepaidCare: 0,
+    clearedAt: null as number | null,
+    actions: [] as [number, string][] | null,
     auto: false,
     fees: 0,
     sales: 0,
@@ -48,6 +83,7 @@ export function start() {
     paused: false,
     continuous: false,
     sound: true,
+    audio: { music: true, effects: true, musicVolume: 35, effectsVolume: 65 },
     readStory: false,
     order: { id: -1, count: 0, completed: 0 },
     guide: {
@@ -117,15 +153,33 @@ export function switchSpecies(g: Game, id: number, breed: number) {
   t.progress = 0
   return true
 }
+export function payments(g: Game) {
+  const full = Math.min(g.debt, g.money)
+  return { full, options: [OKU, 10 * OKU].filter((n) => n < g.debt && n !== full) }
+}
+export function harvestIncome(g: Game, before: { sales: number; cost: number }) {
+  return g.sales - before.sales - (g.day.stock - before.cost)
+}
 export function repay(g: Game, amount: number) {
   const pay = Math.min(amount, g.debt)
   if (!Number.isInteger(pay) || pay <= 0 || pay > g.money) return false
   g.money -= pay
   g.debt -= pay
+  if (g.debt === 0 && g.clearedAt === null) g.clearedAt = g.time
   return true
 }
+// book、waiting、注文明細は匹数。図鑑の解放とミッションは収穫した水槽の数で進む。
+export function population(g: Game) {
+  return g.tanks.reduce((n, t) => n + species[t.species].batchSize, 0)
+}
+export function batchCount(quantities: number[]) {
+  return quantities.reduce((n, q, id) => n + q / species[id].batchSize, 0)
+}
+export function harvests(g: Game) {
+  return batchCount(g.book)
+}
 export function unlocked(g: Game) {
-  return Math.min(100, 5 + 5 * Math.floor(Math.sqrt(g.shipped / 4)))
+  return Math.min(100, 5 + 5 * Math.floor(Math.sqrt(harvests(g) / 4)))
 }
 export function needFor(id: number) {
   return 4 * Math.floor(id / 5) ** 2
@@ -136,14 +190,49 @@ export function bonus(g: Game) {
 export function demand(t: Tank) {
   return species[t.species].heat + 2 * (t.level - 1)
 }
-export function income(g: Game, r: Rack) {
-  return r.level * (12 + bonus(g) * 2) * MAN
+export function income(g: Game, r: Rack, plan: Plan = g.day.plan) {
+  return r.level * (contracts[plan].rate + bonus(g) * 2) * MAN
 }
-export function summary(g: Game) {
-  const heat = g.racks.reduce((n, r) => n + r.level * 10, 0)
-  const rate = g.racks.reduce((n, r) => n + income(g, r), 0)
+export function summary(g: Game, plan: Plan = g.day.plan) {
+  const levels = g.racks.reduce((n, r) => n + r.level, 0)
+  const heat = levels * contracts[plan].heat
+  const rate = levels * income(g, { id: 0, level: 1 }, plan)
+  const power = levels * 10 * MAN
+  const net = rate * (g.boost ? 2 : 1) - power
   const used = g.tanks.reduce((n, t) => n + demand(t), 0)
-  return { heat, used, rate, free: heat - used }
+  return { heat, used, rate, free: heat - used, power, net, levels }
+}
+export function dayRevenue(g: Game) {
+  return g.day.closed ? g.day.carried + g.day.fees + g.day.sales : g.today
+}
+export function dayNumber(g: Game) {
+  return Math.floor(g.time / DAY) + (g.day.closed ? 0 : 1)
+}
+export function rushOffer(g: Game) {
+  const day = Math.floor(g.time / DAY)
+  const tier = Math.floor(day / 5) % Math.max(1, Math.floor(unlocked(g) / 5))
+  const id = (day % 5) + tier * 5
+  const s = species[id],
+    deposit = s.unitPrice * s.batchSize
+  return { id, deposit, reward: deposit * 4, goal: s.batchSize * 3 }
+}
+export function beginDay(g: Game, plan: Plan) {
+  if (!g.day.closed || !['cloud', 'farm', 'rush'].includes(plan)) return false
+  const day = dayLedger(plan)
+  if (plan === 'rush') {
+    const { id, deposit, reward, goal } = rushOffer(g)
+    if (g.money < deposit) return false
+    g.money -= deposit
+    Object.assign(day, { target: id, deposit, reward, goal })
+  }
+  day.care = g.prepaidCare
+  g.prepaidCare = 0
+  g.day = day
+  return true
+}
+export function stockCost(g: Game, id: number) {
+  const s = species[id]
+  return (s.unitPrice * s.batchSize * contracts[g.day.plan].stock) / 100
 }
 // 優先水槽に必要な分だけ渡し、残りは他の水槽の需要に比例して分配する。
 export function allocate(g: Game, totals = summary(g)) {
@@ -169,6 +258,8 @@ export function care(g: Game, action: Care, id?: number) {
   if (!units.length || cost > g.money) return false
   g.money -= cost
   g.careCost += cost
+  if (g.day.closed) g.prepaidCare += cost
+  else g.day.care += cost
   if (action === 'feed') g.guide.fed = true
   else g.guide.cleaned = true
   for (const t of units) {
@@ -187,6 +278,7 @@ export function condition(t: Tank) {
   return (0.64 + 0.006 * t.food) * (0.56 + 0.0044 * t.water)
 }
 export function growth(t: Tank, supply: number) {
+  if (t.food <= 0 || t.water < 30) return 0
   return (condition(t) * (0.15 + 0.85 * supply) * (1 + 0.55 * (t.level - 1))) / species[t.species].seconds
 }
 export function burst(g: Game) {
@@ -197,12 +289,24 @@ export function burst(g: Game) {
   return true
 }
 export function market(g: Game) {
-  return Math.floor(g.time / 60) % 5
+  return (dayNumber(g) - 1) % 5
 }
-function receive(g: Game, n: number) {
-  g.money += n
+export function unitPrice(g: Game, id: number) {
+  return species[id].unitPrice * (market(g) === id % 5 ? 2 : 1)
+}
+// 金色は水槽単位で当選。混載時も単価と匹数を区別する。過去の伝票は当時の売上を優先する。
+export function saleLines(r: Sale) {
+  const golden = r.gold * species[r.id].batchSize
+  const price = r.value / (r.count + golden * 4)
+  return [
+    { gold: false, count: r.count - golden, price },
+    { gold: true, count: golden, price: price * 5 },
+  ].filter((line) => line.count > 0)
+}
+function receive(g: Game, n: number, cost: number) {
+  g.money += n - cost
   g.today += n
-  if (g.auto) repay(g, Math.floor(n * 0.3))
+  if (g.auto) repay(g, Math.floor((n - cost) * 0.3))
 }
 // 出発中は実際の伝票を、到着後は集荷待ちの中で最多の種を車体に表示する。
 export function cargo(g: Game) {
@@ -215,27 +319,34 @@ function ship(g: Game) {
   const receipts: Sale[] = []
   g.waiting.forEach((count, id) => {
     if (!count) return
+    const { batchSize, unitPrice } = species[id]
+    const lots = count / batchSize
     let gold = 0
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < lots; i++) {
       g.seed = (Math.imul(g.seed, 1664525) + 1013904223) >>> 0
-      if (g.seed % 20 === 0) gold++
+      if (g.seed % 20 === 0 && (g.day.care > 0 || g.boost > 0)) gold++
     }
     const value =
-      species[id].price * (count + gold * 4) * (Math.floor((g.time - 1) / 60) % 5 === id % 5 ? 2 : 1)
+      unitPrice * (count + gold * batchSize * 4) * (Math.floor((g.time - 1) / 60) % 5 === id % 5 ? 2 : 1)
     if (g.order.id === id) g.order.count += count
     g.shipped += count
     g.sales += value
     g.book[id] += count
     g.gold += gold
     g.waiting[id] = 0
-    receipts.push({ id, count, gold, value, time: g.time })
-    receive(g, value)
+    const cost = stockCost(g, id) * lots
+    g.day.stock += cost
+    g.day.sales += value
+    if (g.day.target === id) g.day.delivered += count
+    receipts.push({ id, count, gold, value, cost, time: g.time })
+    receive(g, value, cost)
   })
   if (receipts.length && nextStep(g) === 'ship') {
     const primary = receipts.reduce((p, r) => (p.value > r.value ? p : r))
     g.guide.receipt = {
       ...primary,
       rows: [...receipts],
+      cost: receipts.reduce((n, r) => n + r.cost, 0),
       count: receipts.reduce((n, r) => n + r.count, 0),
       value: receipts.reduce((n, r) => n + r.value, 0),
       gold: receipts.reduce((n, r) => n + r.gold, 0),
@@ -249,13 +360,16 @@ function ship(g: Game) {
 }
 // 一秒単位。描画のフレームレート・倍速・保存のタイミングに依存させない。
 export function tick(g: Game, seconds = 1) {
-  if (!Number.isSafeInteger(seconds) || seconds <= 0) return
+  if (g.day.closed || !Number.isSafeInteger(seconds) || seconds <= 0) return
+  seconds = Math.min(seconds, DAY - (g.time % DAY))
   const totals = summary(g),
     delivery = allocate(g, totals)
   for (let i = 0; i < seconds; i++) {
     g.time++
-    const fee = (totals.heat / 10) * (12 + bonus(g) * 2) * MAN * (g.boost ? 2 : 1)
-    receive(g, fee)
+    const fee = totals.levels * income(g, { id: 0, level: 1 }) * (g.boost ? 2 : 1)
+    g.day.fees += fee
+    g.day.power += totals.power
+    receive(g, fee, totals.power)
     g.fees += fee
     g.tanks.forEach((t, k) => {
       t.food = Math.max(0, t.food - 1)
@@ -264,18 +378,24 @@ export function tick(g: Game, seconds = 1) {
       if (g.feeder && t.food <= 35 && g.money >= 120 * MAN) {
         g.money -= 120 * MAN
         g.careCost += 120 * MAN
+        g.day.care += 120 * MAN
         g.guide.fed = true
         feed(t)
       }
       t.progress += growth(t, delivery[k]) * (g.boost ? 3 : 1)
       if (t.progress >= 1) {
         const count = Math.floor(t.progress)
-        g.waiting[t.species] += count
+        g.waiting[t.species] += count * species[t.species].batchSize
         t.progress -= count
       }
     })
     if (g.time % PERIOD === 0) ship(g)
-    if (g.time % 60 === 0) {
+    if (g.time % DAY === 0) {
+      g.day.closed = true
+      if (g.day.target >= 0 && g.day.delivered >= g.day.goal) {
+        g.day.contractIncome = g.day.reward
+        g.money += g.day.contractIncome
+      }
       g.record = Math.max(g.record, g.today)
       g.today = 0
     }
@@ -289,14 +409,14 @@ export function quest(g: Game, stage = g.stage) {
     ['サーバーを1台増やそう', g.racks.length - 5, 1, 1500],
     ['水槽を1基増やそう', g.tanks.length - 3, 1, 2000],
     ['餌やりかろ過をしよう', g.careCost > 0 ? 1 : 0, 1, 1500],
-    ['生き物を出荷しよう', g.shipped, 8, 2500],
+    ['水槽8基分を出荷しよう', harvests(g), 8, 2500],
     ['熱ブーストを使おう', g.bursts, 1, 3000],
     ['空想の生き物を出荷しよう', g.book.some((n, id) => n > 0 && species[id].dream) ? 1 : 0, 1, 4000],
     ['サーバー棟を2階にしよう', g.floors, 2, 5500],
     ['養殖場を拡張しよう', g.farms, 2, 6000],
     ['借金を10億円返そう', DEBT - g.debt, 10 * OKU, 10000],
     ['図鑑に10種登録しよう', distinct, 10, 20000],
-    ['金色の生き物を出荷しよう', g.gold, 3, 30000],
+    ['金色の群れを出荷しよう', g.gold, 3, 30000],
     ['サーバーを20台にしよう', g.racks.length, 20, 40000],
     ['借金を完済しよう', DEBT - g.debt, DEBT, 100000],
     ['生き物図鑑を完成させよう', distinct, 100, 1000000],
@@ -304,7 +424,7 @@ export function quest(g: Game, stage = g.stage) {
   const round = stage - tasks.length + 1
   const [name, current, goal, reward] = tasks[stage] ?? [
     '宇宙一の養殖場へ',
-    g.shipped,
+    harvests(g),
     2000 * round,
     100000 * round,
   ]

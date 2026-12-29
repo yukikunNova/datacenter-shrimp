@@ -171,12 +171,25 @@ export function tank(
   )
   const life = creature(tank.species),
     phase = t + tank.id * 15
+  // 個体数にかかわらず少数の代表個体で群れを描く。遠くの小さな個体を先に描画。
+  for (let i = 0; i < 5; i++) {
+    const angle = phase * (0.55 + i * 0.067) + i * 2.35
+    const px = x + Math.sin(angle) * (i < 3 ? 22 : 18)
+    const py = y + (i < 3 ? -39 : -15) + Math.sin(phase * 1.7 + i * 8) * 2
+    a.c.save()
+    a.c.globalAlpha = i < 3 ? 0.76 : 0.97
+    a.c.translate(round(px), round(py))
+    a.c.scale(Math.cos(angle) > 0 ? -1 : 1, 1)
+    const size = 10 + 2 * (i % 2) + 2 * Math.floor(tank.progress * 2)
+    a.c.drawImage(life, -size / 2, -Math.floor(size * 0.43), size, Math.round(size * 0.88))
+    a.c.restore()
+  }
   const cx = x + Math.sin(phase * 0.64) * 6
   const cy = y - 28 + Math.cos(phase * 1.37) * 2
   a.oval(cx, y - 11, 10, 2, '#03449280')
   a.c.save()
   a.c.translate(round(cx), round(cy))
-  const size = 1 + Math.floor(tank.progress * 4) * 0.06
+  const size = 0.84 + Math.floor(tank.progress * 4) * 0.06
   a.c.scale((Math.cos(phase * 0.64) > 0.02 ? -1 : 1) * size, size)
   a.image(life, -16, -14)
   a.c.restore()

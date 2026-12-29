@@ -1,10 +1,23 @@
+import { isQuiet } from './audio.ts'
 import { orderGoal, delivered } from './orders.ts'
 import { updateGuide, buildEffect, heatFix } from './guide.ts'
 import { yen, compactYen } from './money.ts'
 export { yen } from './money.ts'
-import { species } from './species.ts'
+import { species, quantity } from './species.ts'
 import { icon, animal, url } from './icons.ts'
-import { type Game, summary, quest, readyQuests, price, capacity, unlocked } from './game.ts'
+import {
+  type Game,
+  contracts,
+  dayNumber,
+  DAY,
+  harvests,
+  summary,
+  quest,
+  readyQuests,
+  price,
+  capacity,
+  unlocked,
+} from './game.ts'
 import { type World } from './world.ts'
 
 export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
@@ -41,7 +54,7 @@ export function layout() {
  </div>
  <div class="options">
  ${action('share', 'シェア', '<span class="xlogo">𝕏</span><span>シェア</span>', 'xshare panel')}
- ${symbol('audio', '効果音を切る', 'panel')}
+ ${symbol('audio', 'すべての音を消す', 'panel')}
  ${symbol('settings', '設定', 'panel')}
  </div></div>
  <section id="guide" class="panel" aria-label="開業ガイド" hidden></section>
@@ -55,8 +68,9 @@ export function layout() {
  ${symbol('plus', '拡大')}${symbol('minus', '縮小')}${symbol('rotate', '視点を回転')}${symbol('center', '中央に戻す')}
  </div>
  <div id="floors" class="panel"></div>
- <div class="clock">
- <strong>${icon('sun')}<span id="day"></span></strong>
+ <div class="clock" id="clock">
+ <strong><button data-action="daily" aria-label="営業プラン" title="営業プラン">${icon('sun')}<span id="day"></span><small id="remaining"></small></button>${action('ranking', 'ランキング', icon('trophy'), 'trophy panel')}</strong>
+ <button id="settlement" class="panel" hidden data-action="daily">決算・次の契約</button>
  <div class="speeds panel">
  ${action('pause', '一時停止', '<i class="pause"></i>')}
  ${[1, 2, 5].map((n) => action('speed:' + n, n + '倍速', '×' + n)).join('')}
@@ -65,6 +79,7 @@ export function layout() {
  <button id="boost" data-action="boost" class="boost panel">
  ${icon('boost')}<span><span>熱ブースト <b id="charge"></b></span><span class="track"><i id="gauge"></i></span></span></button>
  <div id="placing" hidden></div>
+ <button data-action="daily" id="rushInfo" class="panel" hidden></button>
  <div id="notice" role="status"></div>
  <div id="profit"></div>
  <div id="saveError" hidden>保存できません。設定からデータを書き出してください。</div>
@@ -77,7 +92,7 @@ export function updateHUD(g: Game, world: World) {
   updateGuide(g, world)
   const order = $('order')
   const { id, count } = g.order
-  order.hidden = g.guide.show || (!g.guide.paid && g.shipped < 4)
+  order.hidden = g.guide.show || (!g.guide.paid && harvests(g) < 4)
   if (!order.hidden) {
     const filled = delivered(g)
     const signature = id + '-' + count
@@ -89,24 +104,43 @@ export function updateHUD(g: Game, world: World) {
         '<span><b>' +
         (id < 0 ? '注文が届いた！' : filled ? '注文達成！' : '特別注文') +
         '</b><small>' +
-        (id < 0 ? '3件を見る' : filled ? 'お礼を受け取る' : count + ' / ' + orderGoal(id) + '匹') +
+        (id < 0
+          ? '3件を見る'
+          : filled
+            ? 'お礼を受け取る'
+            : quantity(count) + ' / ' + quantity(orderGoal(id))) +
         '</small></span>'
     }
   }
   const wins = readyQuests(g)
   $('money').textContent = compactYen(g.money) + '円'
   $('money').title = yen(g.money)
-  $('rate').textContent = '+' + compactYen(h.rate * (g.boost ? 2 : 1)) + '/秒'
+  $('rate').textContent = g.day.closed ? '決算待ち' : '+' + compactYen(h.net) + '/秒'
   $('heat').innerHTML = `<em>${short(h.used)}</em><small> / </small>${short(h.heat)}<small> kW</small>`
   $('heat').classList.toggle('warning', h.free < 0)
   $('debt').textContent = g.debt ? compactYen(g.debt) + '円' : '完済！'
-  $('day').textContent = 'DAY ' + String(Math.floor(g.time / 60) + 1).padStart(2, '0')
+  $('day').textContent = 'DAY ' + String(dayNumber(g)).padStart(2, '0')
+  $('remaining').textContent = g.day.closed ? '終了' : DAY - (g.time % DAY) + '秒'
+  $('settlement').hidden = !g.day.closed
+  $('clock').classList.toggle('ended', g.day.closed)
+  $('clock').querySelector<HTMLElement>('.speeds')!.hidden = g.day.closed
+  const d = g.day
+  $('rushInfo').hidden = d.target < 0 || d.closed || !!world.mode
+  if (!$('rushInfo').hidden) {
+    $('rushInfo').textContent =
+      '特急便　' +
+      species[d.target].name +
+      '　' +
+      (d.delivered >= d.goal ? '達成！' : quantity(d.delivered) + ' / ' + quantity(d.goal))
+  }
+  $('clock').title = contracts[d.plan].name
+  $('money').title = yen(g.money) + ' ・ 電気代を引いたサーバー収入 +' + yen(h.net) + '/秒'
   $('goal').textContent = q.ready
     ? wins.length > 1
       ? wins.length + '件の報酬を受け取る'
       : '報酬を受け取る'
     : g.stage === 3
-      ? 'あと' + (q.goal - q.current) + '匹出荷しよう'
+      ? 'あと' + (q.goal - q.current) + '回収穫しよう'
       : q.name
   $('mission').title = q.ready ? wins.map((w) => w.name).join('・') + ' 達成' : q.name
   $('reward').textContent =
@@ -123,9 +157,9 @@ export function updateHUD(g: Game, world: World) {
       '#hud :is(.options,.speeds,.toolbar) [data-action="' + key + '"]',
     )!
   const sound = button('audio')
-  sound.title = g.sound ? '効果音を切る' : '効果音を入れる'
+  sound.title = isQuiet(g) ? 'すべての音を出す' : 'すべての音を消す'
   sound.setAttribute('aria-label', sound.title)
-  sound.querySelector('img')!.src = url(g.sound ? 'audio' : 'mute')
+  sound.querySelector('img')!.src = url(isQuiet(g) ? 'mute' : 'audio')
   const pause = button('pause')
   pause.title = g.paused && !world.express ? '再生' : '一時停止'
   pause.setAttribute('aria-label', pause.title)
@@ -148,7 +182,7 @@ export function updateHUD(g: Game, world: World) {
     const count = k === 'rack' ? g.racks.length : g.tanks.length
     const cost = price(g, k)
     const full = count >= capacity(g, k)
-    const label = k === 'rack' ? 'サーバー' : 'クルマエビの水槽'
+    const label = k === 'rack' ? 'サーバー' : 'エビ' + quantity(species[0].batchSize)
     const name = full ? '増築する' : world.pin !== undefined ? 'ここに建設' : 'おまかせ建設'
     const reason = full ? '空きなし' : cost > g.money ? 'あと ' + yen(cost - g.money) : buildEffect(g, k)
     const low = k === 'tank' && h.free < species[0].heat && !full && cost <= g.money

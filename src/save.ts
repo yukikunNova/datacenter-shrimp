@@ -1,5 +1,16 @@
 import { MAN } from './money.ts'
-import { start, capacity, DEBT, PERIOD, type Game } from './game.ts'
+import {
+  start,
+  capacity,
+  DEBT,
+  PERIOD,
+  DAY,
+  dayLedger,
+  contracts,
+  batchCount,
+  type Sale,
+  type Game,
+} from './game.ts'
 import { species } from './species.ts'
 
 const key = 'ebi-dc-v1',
@@ -7,6 +18,51 @@ const key = 'ebi-dc-v1',
 type StorageAPI = Pick<Storage, 'getItem' | 'setItem'>
 const count = (x: number) => Number.isSafeInteger(x) && x >= 0
 const validID = (id: number) => count(id) && id < species.length
+function stock(id: number, units: number) {
+  if (!validID(id) || !count(units)) throw Error('水槽数が不正です')
+  return units * species[id].batchSize
+}
+function validStock(n: number, id: number) {
+  return count(n) && n % species[id].batchSize === 0
+}
+function validSale(r: Sale) {
+  return (
+    validID(r.id) &&
+    validStock(r.count, r.id) &&
+    r.count > 0 &&
+    [r.gold, r.time, r.value, r.cost].every(count) &&
+    r.gold <= r.count / species[r.id].batchSize
+  )
+}
+function migrateBatches(g: Game) {
+  if (!count(g.shipped) || g.shipped !== g.book.reduce((a, b) => a + b, 0)) return false
+  g.book = g.book.map((n, id) => stock(id, n))
+  g.waiting = g.waiting.map((n, id) => stock(id, n))
+  g.shipped = g.book.reduce((a, b) => a + b, 0)
+  if (g.order.id !== -1) g.order.count = stock(g.order.id, g.order.count)
+  for (const row of g.receipts) {
+    row.count = stock(row.id, row.count)
+    row.cost = 0
+  }
+  const slip = g.guide.receipt
+  if (slip) {
+    if (slip.count !== slip.rows.reduce((n, r) => n + r.count, 0)) return false
+    for (const row of slip.rows) {
+      row.count = stock(row.id, row.count)
+      row.cost = 0
+    }
+    slip.cost = 0
+    slip.count = slip.rows.reduce((n, r) => n + r.count, 0)
+  }
+  g.day = dayLedger()
+  g.day.carried = g.today
+  g.prepaidCare = 0
+  g.clearedAt = null
+  g.actions = null
+  g.audio = start().audio
+  g.version = 3
+  return true
+}
 export function decode(data: string | null): Game | null {
   if (!data) return null
   try {
@@ -30,8 +86,44 @@ export function decode(data: string | null): Game | null {
       }
       g.version = 2
     }
+    if (g.version === 2 && !migrateBatches(g)) return null
+    const d = g.day
     if (
-      g.version !== 2 ||
+      !Object.hasOwn(contracts, d.plan) ||
+      typeof d.closed !== 'boolean' ||
+      (d.closed && (!g.time || g.time % DAY !== 0))
+    )
+      return null
+    if (
+      ![
+        d.carried,
+        d.fees,
+        d.sales,
+        d.power,
+        d.stock,
+        d.care,
+        d.deposit,
+        d.contractIncome,
+        d.delivered,
+        d.goal,
+        d.reward,
+        g.prepaidCare,
+      ].every(count)
+    )
+      return null
+    if (d.plan === 'rush' ? !validID(d.target) || d.goal === 0 : d.target !== -1) return null
+    if (g.clearedAt !== null && (!count(g.clearedAt) || g.clearedAt > g.time || g.debt !== 0)) return null
+    if (
+      g.actions !== null &&
+      (!Array.isArray(g.actions) ||
+        !g.actions.every(
+          (a) =>
+            Array.isArray(a) && a.length === 2 && count(a[0]) && a[0] <= g.time && typeof a[1] === 'string',
+        ))
+    )
+      return null
+    if (
+      g.version !== 3 ||
       ![
         g.time,
         g.record,
@@ -54,6 +146,8 @@ export function decode(data: string | null): Game | null {
       return null
     if (
       ![
+        g.audio.music,
+        g.audio.effects,
         g.guide.show,
         g.guide.fed,
         g.guide.cleaned,
@@ -65,6 +159,7 @@ export function decode(data: string | null): Game | null {
         g.sound,
         g.readStory,
       ].every((x) => typeof x === 'boolean') ||
+      ![g.audio.musicVolume, g.audio.effectsVolume].every((v) => count(v) && v <= 100) ||
       ![1, 2, 5].includes(g.speed)
     )
       return null
@@ -80,13 +175,19 @@ export function decode(data: string | null): Game | null {
       g.charge > 100
     )
       return null
-    if (![g.book, g.waiting].every((a) => Array.isArray(a) && a.length === species.length && a.every(count)))
+    if (
+      ![g.book, g.waiting].every(
+        (a) => Array.isArray(a) && a.length === species.length && a.every(validStock),
+      )
+    )
       return null
     if (
       (g.order.id !== -1 && !validID(g.order.id)) ||
       !count(g.order.count) ||
       !count(g.order.completed) ||
-      g.order.count > g.shipped
+      (g.order.id === -1
+        ? g.order.count !== 0
+        : !validStock(g.order.count, g.order.id) || g.order.count > g.book[g.order.id])
     )
       return null
     const receipt = g.guide.receipt
@@ -102,23 +203,14 @@ export function decode(data: string | null): Game | null {
     )
       return null
     if (receipt) {
-      if (
-        !Array.isArray(receipt.rows) ||
-        !receipt.rows.every(
-          (r) => validID(r.id) && r.time === receipt.time && [r.value, r.count, r.gold].every(count),
-        )
-      )
+      if (!Array.isArray(receipt.rows) || !receipt.rows.every((r) => validSale(r) && r.time === receipt.time))
         return null
       for (const key of ['value', 'count', 'gold'] as const)
         if (receipt.rows.reduce((n, r) => n + r[key], 0) !== receipt[key]) return null
     }
     if (g.guide.paid && (!receipt || g.guide.show)) return null
     if (g.book.reduce((a, b) => a + b, 0) !== g.shipped) return null
-    if (
-      !Array.isArray(g.receipts) ||
-      !g.receipts.every((r) => validID(r.id) && [r.count, r.gold, r.value, r.time].every(count))
-    )
-      return null
+    if (!Array.isArray(g.receipts) || !g.receipts.every(validSale)) return null
     for (const kind of ['tank', 'rack'] as const) {
       const units = kind === 'tank' ? g.tanks : g.racks
       if (!Array.isArray(units) || !units.length || units.length !== new Set(units.map((u) => u.id)).size)
@@ -130,8 +222,8 @@ export function decode(data: string | null): Game | null {
       )
         return null
     }
-    // 集荷周期中に、1基で毎秒1匹以上育つことはない。
-    if (g.waiting.reduce((n, v) => n + v, 0) > g.tanks.length * PERIOD) return null
+    // 最速でも1秒に1水槽分未満。異常な周回数のセーブは除く。
+    if (batchCount(g.waiting) > g.tanks.length * PERIOD) return null
     if (g.priority !== -1 && !g.tanks.some((t) => t.id === g.priority)) return null
     if (
       !g.tanks.every(

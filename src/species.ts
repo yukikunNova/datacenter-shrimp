@@ -113,6 +113,15 @@ const catalog = [
 ] as const
 
 export type Form = (typeof catalog)[number][1]
+// 一度に出荷する群れの大きさ。価格はゲーム内の円単価。
+function stockSize(form: Form, id: number) {
+  if (id === 3 || id === 4 || form === 'slug') return 100_000
+  if (['whale', 'shark', 'ray', 'penguin', 'otter', 'turtle'].includes(form)) return 10_000
+  if (['crab', 'lobster', 'octo', 'angler', 'puffer'].includes(form)) return 20_000
+  if (['squid', 'jelly', 'eel', 'star', 'fancy'].includes(form)) return 25_000
+  return 50_000
+}
+
 export const species = catalog.map(([name, form, color, note], id) => {
   const grade = Math.floor(id / 5)
   const style = id % 5
@@ -120,9 +129,32 @@ export const species = catalog.map(([name, form, color, note], id) => {
   const heat = [12, 13, 14, 8, 17][style] + grade * 2
   const seconds = [16, 19, 22, 13, 28][style] + grade
   const temp = [27, 24, 26, 22, 29][style] + (dream ? grade * 4 : 0)
-  const price =
+  const batchSize = stockSize(form, id)
+  const batchValue =
     Math.round((seconds * [46, 50, 55, 35, 66][style] * (1 + grade * 0.23 + grade ** 2 * 0.022)) / 10) *
     10 *
     MAN
-  return { id, name, form, color: '#' + color, note, heat, temp, dream, seconds, price }
+  return {
+    id,
+    name,
+    form,
+    color: '#' + color,
+    note,
+    heat,
+    temp,
+    dream,
+    seconds,
+    batchSize,
+    unitPrice: batchValue / batchSize,
+  }
 })
+
+/** 群れの数量は切り捨てずに表示する。 */
+export function quantity(n: number) {
+  if (n < 10_000 || n % 1000 !== 0) return n.toLocaleString('ja-JP') + '匹'
+  const oku = Math.floor(n / 100_000_000)
+  const man = (n % 100_000_000) / 10_000
+  return (
+    (oku ? oku.toLocaleString('ja-JP') + '億' : '') + (man ? man.toLocaleString('ja-JP') + '万' : '') + '匹'
+  )
+}

@@ -1,3 +1,4 @@
+import { trade } from './trade.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -32,20 +33,22 @@ test('初期残高は300億円。利用料・費用・報酬・出荷と自動�
   assert.equal(upgradeCost(1), 4000 * MAN)
   assert.equal(careQuote(g, 'feed', 0).cost, 120 * MAN)
   assert.equal(careQuote(g, 'clean', 0).cost, 180 * MAN)
-  assert.equal(species[0].price, 740 * MAN)
+  assert.equal(species[0].unitPrice * species[0].batchSize, 740 * MAN)
   g.auto = true
   tick(g, 8)
   assert.equal(g.sales, 1480 * MAN)
-  assert.equal(g.debt, DEBT - 588 * MAN)
-  assert.equal(g.money, 12000 * MAN + 1372 * MAN)
+  assert.equal(g.debt, DEBT - 301.5 * MAN)
+  assert.equal(g.money, 12000 * MAN + 703.5 * MAN)
   assert.match(postText(g), /300億/)
 })
-test('以前のセーブとバックアップはお金だけ一度換算し、経過と支払比率を維持', () => {
+test('以前のセーブとバックアップは金額と匹数を一度換算し、経過と支払比率を維持', () => {
   const g = start()
   tick(g, 8)
   const old = {
     ...g,
     version: 1,
+    book: g.book.map((n, i) => n / species[i].batchSize),
+    shipped: 1,
     debt: 2400000,
     money: 12345,
     fees: 480,
@@ -53,11 +56,11 @@ test('以前のセーブとバックアップはお金だけ一度換算し、�
     sales: 1480,
     today: 1960,
     record: 10400,
-    receipts: [{ ...g.receipts[0], value: 1480 }],
+    receipts: [{ ...g.receipts[0], count: 1, value: 1480 }],
     guide: undefined,
   }
   const next = decode(JSON.stringify(old))!
-  assert.equal(next.version, 2)
+  assert.equal(next.version, 3)
   assert.equal(next.debt, 240 * OKU)
   assert.equal(bonus(next), 1)
   assert.equal(next.money, 12345 * MAN)
@@ -67,7 +70,7 @@ test('以前のセーブとバックアップはお金だけ一度換算し、�
   assert.equal(next.record, 10400 * MAN)
   assert.equal(next.today, 1960 * MAN)
   assert.equal(next.receipts[0].value, 1480 * MAN)
-  assert.deepEqual(next.book, old.book)
+  assert.deepEqual(next.book, g.book)
   assert.deepEqual(next.tanks, old.tanks)
   assert.deepEqual(decode(JSON.stringify(next)), next)
   assert.equal(decode(JSON.stringify({ ...old, debt: 3000001 })), null)
@@ -175,11 +178,13 @@ test('宇宙の注文は育成可能な3択で、引き受けた後の対象の�
   assert.equal(collectOrder(g), 0)
   const { switchSpecies } = await import('../src/game.ts')
   switchSpecies(g, 0, 5)
-  tick(g, 40)
+  g.feeder = true
+  g.filter = 2
+  trade(g, 40)
   assert.ok(g.order.count > 0)
   const save = decode(JSON.stringify(g))!
   assert.deepEqual(save.order, g.order)
-  tick(save, 320)
+  trade(save, 320)
   const expected = orderReward(save.order.id)
   const money = save.money
   assert.ok(expected > 0)
@@ -200,7 +205,9 @@ test('注文をやめても水槽・出荷額は失わず、達成済みは破�
   assert.equal(before, g.sales)
   assert.equal(g.order.id, -1)
   accept(g, 0)
-  tick(g, 240)
+  g.feeder = true
+  g.filter = 2
+  trade(g, 240)
   assert.ok(!cancelOrder(g))
 })
 test('開業明細には該当便の種別ごとの内訳を残し、売上と突き合わせる', () => {
@@ -215,7 +222,7 @@ test('開業明細には該当便の種別ごとの内訳を残し、売上と�
   assert.equal(receipt.rows.length, 3)
   assert.equal(
     receipt.rows.reduce((n, r) => n + r.count, 0),
-    4,
+    200000,
   )
   assert.equal(
     receipt.rows.reduce((n, r) => n + r.value, 0),

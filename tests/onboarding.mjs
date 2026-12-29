@@ -72,9 +72,13 @@ async function run(name, width, height, phone) {
   await shot('accepted')
   await act('閉じる')
   await act('5倍速')
-  await page.waitForFunction(() => JSON.parse(localStorage.getItem('ebi-dc-v1')).order.count >= 3, null, {
-    timeout: 15000,
-  })
+  await page.waitForFunction(
+    () => JSON.parse(localStorage.getItem('ebi-dc-v1')).order.count >= 150000,
+    null,
+    {
+      timeout: 15000,
+    },
+  )
   await act('一時停止')
   await act('宇宙からの注文')
   await shot('bonus')

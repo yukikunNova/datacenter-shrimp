@@ -1,6 +1,6 @@
 import { yen, MAN, compactYen } from './money.ts'
-import type { Game } from './game.ts'
-import { species } from './species.ts'
+import { dayNumber, type Game } from './game.ts'
+import { species, quantity } from './species.ts'
 import { surface } from './art.ts'
 import { creature } from './creatures.ts'
 import { World } from './world.ts'
@@ -22,14 +22,14 @@ export function postText(g: Game) {
       ? 'PCの排熱でエビを育てていたら、宇宙にデータセンターが建った。'
       : '借金300億円、エビとサーバーで完済！'
     const victory = g.record > rival && rival > 0 ? '記録を超えた！ ' : ''
-    return `${who}\n🦐 ${victory}最高日商 ${yen(g.record)}・累計${number(g.shipped)}匹\nこの記録を超えたら養殖場の写真をリプで見せて！\n#エビデータセンター`
+    return `${who}\n🦐 ${victory}最高日商 ${yen(g.record)}・累計${quantity(g.shipped)}\nこの記録を超えたら養殖場の写真をリプで見せて！\n#エビデータセンター`
   }
   const catchline = g.debt
     ? 'エビを育てるために300億円借りて、宇宙にデータセンターを建てました。'
     : 'エビとサーバーで借金300億円を完済しました！'
   const rare = g.book.reduce((last, n, id) => (n ? id : last), -1)
   const life = rare > -1 ? '「' + species[rare].name + '」も出荷！' : ''
-  return `${catchline}\n🦐 ${number(g.floors)}階建て・累計${number(g.shipped)}匹・図鑑${g.book.filter(Boolean).length}/100種\n${life}みんなの養殖場もリプで見せて！\n#エビデータセンター`
+  return `${catchline}\n🦐 ${number(g.floors)}階建て・累計${quantity(g.shipped)}・図鑑${g.book.filter(Boolean).length}/100種\n${life}みんなの養殖場もリプで見せて！\n#エビデータセンター`
 }
 
 export function makeCard(world: World) {
@@ -70,10 +70,10 @@ export function makeCard(world: World) {
   c.drawImage(creature(0), 40, 38, 112, 98)
   label('エビデータセンター', 168, 102, 49, '#fff4ef')
   label('SHRIMP DATA CENTER', 173, 142, 21, '#a5b7ff')
-  label('DAY ' + number(Math.floor(g.time / 60) + 1), 65, 248, 34, '#ffdc78')
+  label('DAY ' + number(dayNumber(g)), 65, 248, 34, '#ffdc78')
   const rows = [
     ['サーバー棟', number(g.floors) + '階建て', '#bda2ff'],
-    ['累計出荷', number(g.shipped) + '匹', '#64efff'],
+    ['累計出荷', quantity(g.shipped), '#64efff'],
     ['生き物図鑑', g.book.filter(Boolean).length + ' / 100種', '#80ffbf'],
     g.record
       ? ['最高日商', compactYen(g.record) + '円', '#ffd36e']

@@ -1,3 +1,4 @@
+import { trade } from './trade.ts'
 import assert from 'node:assert/strict'
 import { start, buy, tick, capacity, expand } from '../src/game.ts'
 import { browser, server, url, out } from './browser.mjs'
@@ -25,7 +26,7 @@ try {
   const g = start()
   g.money = 2e11
   g.paused = true
-  tick(g, 250)
+  trade(g, 250, 'cloud')
   await reset(g)
   await page.locator('.brand').click()
   await shot('story')
@@ -123,7 +124,9 @@ try {
   const late = start()
   late.money = 5e13
   late.paused = true
-  tick(late, 35000)
+  late.filter = 3
+  late.feeder = true
+  trade(late, 35000)
   for (let i = 0; i < 20; i++) {
     expand(late, 'floor')
     expand(late, 'farm')

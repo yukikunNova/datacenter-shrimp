@@ -160,10 +160,10 @@ try {
         display(2.76 - 0.2 * s, 396, 331)
         if (s < 1.48) title('餌をあげて', '水をろ過。', 'blue', s)
         else {
-          title('育ったエビを', 'トラックで出荷！', 'green', s - 1.48)
+          title('エビ5万匹を', 'トラックで出荷！', 'green', s - 1.48)
           text('+ 1,480万円', 805, 383 - 25 * (s - 1.48), 62, 'gold')
         }
-        footer('利用料 ＋ 出荷の売上', 'green')
+        footer('1匹296円 × 5万匹', 'green')
       } else if (t < 15.5) {
         const s = t - 12.5
         a.image(bg, 0, 0)
@@ -194,7 +194,7 @@ try {
         g.money = 1e12
         g.filter = 3
         g.feeder = true
-        tick(g, 2800)
+        tick(g, 55)
         expand(g, 'floor')
         expand(g, 'farm')
         for (let i = 5; i < 12; i++) buy(g, 'rack', i)
@@ -207,7 +207,7 @@ try {
         world.events = []
         world.draw(time, 4 + s * 0.75)
         display(1.59 + 0.009 * s, 340, 340)
-        title('あなたの養殖場、', '日商いくら？', 'gold', s)
+        title('300億円の借金、', '何分で返せる？', 'gold', s)
         footer('スマホ・PCで遊べます', 'green')
       }
       const stage = [2.7, 5.6, 8.8, 12.5, 15.5]
@@ -267,6 +267,39 @@ try {
     encoder.stdin.end()
     const [code] = await once(encoder, 'exit')
     if (code) throw Error('video failed')
+    const mix = spawn(
+      'ffmpeg',
+      [
+        '-loglevel',
+        'error',
+        '-y',
+        '-i',
+        'output/shrimp-x.mp4',
+        '-ss',
+        '8',
+        '-i',
+        'public/orbital-tide.mp3',
+        '-map',
+        '0:v',
+        '-map',
+        '1:a',
+        '-t',
+        '19',
+        '-c:v',
+        'copy',
+        '-c:a',
+        'aac',
+        '-b:a',
+        '192k',
+        '-af',
+        'afade=t=in:d=0.14,afade=t=out:st=17.7:d=1.3',
+        '-movflags',
+        '+faststart',
+        'output/shrimp-x-bgm.mp4',
+      ],
+      { stdio: 'inherit' },
+    )
+    if ((await once(mix, 'exit'))[0]) throw Error('soundtrack failed')
   }
   await page.close()
 } finally {

@@ -1,7 +1,7 @@
 {
   "name": "datacenter-shrimp",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -15,7 +15,10 @@
     "promo": "node tests/promo.mjs",
     "teaser": "node scripts/teaser.mjs",
     "onboarding": "node tests/onboarding.mjs",
-    "returning": "node tests/returning.mjs"
+    "returning": "node tests/returning.mjs",
+    "harvest": "node tests/harvest.mjs",
+    "contract": "node tests/contract.mjs",
+    "ranking": "node tests/ranking.mjs"
   },
   "devDependencies": {
     "@fontsource/dotgothic16": "^6.0.0",

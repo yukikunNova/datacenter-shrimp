@@ -1,8 +1,10 @@
+import { trade } from './trade.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   start,
   tick,
+  care,
   summary,
   buy,
   price,
@@ -26,18 +28,18 @@ test('100種類。種ごとに名前、絵の組合せ、育成条件を持つ',
   assert.equal(new Set(species.map((s) => s.name)).size, 100)
   assert.equal(new Set(species.map((s) => s.form + s.color)).size, 100)
   assert.ok(species.some((s) => s.temp > 30 && s.dream))
-  for (const s of species) assert.ok(s.seconds > 6 && s.price > 0 && s.heat > 0 && s.note)
+  for (const s of species) assert.ok(s.seconds > 6 && s.unitPrice > 0 && s.heat > 0 && s.note)
 })
 test('放置中に利用料が入り、トラック到着時に売上が一度だけ入る', () => {
   const g = start(),
     before = g.money,
-    rate = summary(g).rate
+    rate = summary(g).net
   tick(g, 1)
   assert.equal(g.money, before + rate)
   assert.equal(g.shipped, 0)
   tick(g, 12)
   assert.ok(g.shipped >= 1)
-  assert.equal(g.money, before + rate * 13 + g.sales)
+  assert.equal(g.money, before + rate * 13 + g.sales - g.day.stock)
   assert.equal(
     g.shipped,
     g.book.reduce((a, b) => a + b, 0),
@@ -80,10 +82,12 @@ test('水槽の入れ替え、未解放の拒否、成長リセット', () => {
   assert.ok(switchSpecies(g, 0, 1))
   assert.equal(g.tanks[0].progress, 0)
   assert.equal(g.tanks[0].species, 1)
-  tick(g, 50000)
+  g.feeder = true
+  g.filter = 3
+  trade(g, 50000)
   assert.equal(unlocked(g), 100)
   assert.ok(switchSpecies(g, 0, 99))
-  tick(g, 200)
+  trade(g, 200)
   assert.ok(g.book[99] > 0)
 })
 test('返済は残債まで。自動返済後も経営を続行できる', () => {
@@ -93,7 +97,7 @@ test('返済は残債まで。自動返済後も経営を続行できる', () =>
   assert.equal(repay(g, m), true)
   assert.equal(g.debt, DEBT - m)
   g.auto = true
-  tick(g, 100000)
+  trade(g, 300000, 'cloud')
   assert.equal(g.debt, 0)
   assert.ok(g.money > 0)
   assert.equal(repay(g, 1), false)
@@ -101,7 +105,7 @@ test('返済は残債まで。自動返済後も経営を続行できる', () =>
 test('目標の二重取りを防ぎ、余熱のブーストが切れる', () => {
   const g = start()
   assert.ok(!claim(g))
-  tick(g, 120)
+  trade(g, 120)
   if (!quest(g).ready) buy(g, 'rack', 5)
   assert.ok(quest(g).ready)
   const old = g.money
@@ -110,7 +114,7 @@ test('目標の二重取りを防ぎ、余熱のブーストが切れる', () =>
   assert.ok(!claim(g))
   assert.ok(burst(g))
   assert.ok(!burst(g))
-  tick(g, 20)
+  trade(g, 20)
   assert.equal(g.boost, 0)
 })
 test('階・養殖場に固定上限がなく、拡張後も選択できる', () => {
@@ -183,13 +187,13 @@ test('餌が成長を早め、食べ残しで水が汚れ、ろ過すると戻�
 test('一括給餌、自動給餌と循環ろ過の強化で放置時にも健康を維持', async () => {
   const { care, improveFilter } = await import('../src/game.ts')
   const g = start()
-  tick(g, 200)
+  trade(g, 200)
   const base = g.tanks[0].water
   assert.ok(care(g, 'feed'))
   assert.ok(g.tanks.every((t) => t.food === 100))
   g.feeder = true
   assert.ok(improveFilter(g))
-  tick(g, 230)
+  trade(g, 230)
   assert.ok(g.tanks.every((t) => t.food > 20 && t.water > base))
   assert.ok(g.careCost > 0 && g.money >= 0)
 })
@@ -204,8 +208,8 @@ test('倍速と等速で集荷・配分結果が変わらない', () => {
     x.charge = 100
     burst(x)
   }
-  for (let j = 0; j < 601; j++) tick(g)
-  tick(fast, 601)
+  for (let j = 0; j < 601; j++) trade(g, 1)
+  trade(fast, 601)
   assert.deepEqual(g, fast)
 })
 test('投稿の下書きには現在の戦績と指定した公開URLのみを使う', async () => {
@@ -263,7 +267,7 @@ test('日商は利用料と出荷額の合計で、経費、返済、報酬は�
   assert.equal(g.today, 0)
   assert.equal(g.record, g.fees + g.sales)
   const initial = g.record
-  tick(g, 1)
+  trade(g, 1)
   assert.equal(g.today, g.fees + g.sales - initial)
   assert.equal(g.record, initial)
 })
@@ -283,14 +287,15 @@ test('集荷の前後で集めた種をトラックに表示する', async () =>
   const g = start()
   g.tanks[0].species = 1
   assert.equal(cargo(g), 1)
-  g.waiting[4] = 2
+  g.waiting[4] = 2 * species[4].batchSize
   assert.equal(cargo(g), 4)
   tick(g, 8)
   assert.equal(cargo(g), g.receipts[0].id)
 })
 test('序盤でも金色の特別な出荷を見られる', () => {
   const g = start()
-  tick(g, 90)
+  care(g, 'feed')
+  trade(g, 90)
   assert.ok(g.gold > 0)
 })
 test('連続建設の設定を保存し、初期状態は単発にする', () => {
@@ -307,7 +312,7 @@ test('新規ゲームから100種の出荷、完済、完済後の経営に到�
   g.feeder = true
   g.auto = true
   for (let i = 0; i < 1800; i++) {
-    tick(g)
+    trade(g, 1)
     if (i % 5) continue
     if (g.charge === 100) burst(g)
     if (g.filter === 1 && g.money > 100000000) improveFilter(g)
@@ -330,7 +335,7 @@ test('新規ゲームから100種の出荷、完済、完済後の経営に到�
   assert.equal(g.debt, 0)
   assert.ok(g.stage >= 13)
   const before = g.shipped
-  tick(g, 10)
+  trade(g, 10)
   assert.ok(g.shipped > before)
   assert.deepEqual(decode(JSON.stringify(g)), g)
 })

@@ -1,16 +1,16 @@
-import { type Game, unlocked } from './game.ts'
+import { type Game, unlocked, harvests } from './game.ts'
 import { species } from './species.ts'
 import { MAN } from './money.ts'
 
 export const buyers = ['月面ホテル', '火星水族館', '土星研究所', '銀河百貨店', '星雲カフェ', '宇宙港の市場']
 export const customer = (id: number) => buyers[id % buyers.length]
-export const orderGoal = (id: number) => (species[id].dream ? 2 : 3)
-export const orderReward = (id: number) => species[id].price * orderGoal(id) * 2 + 1000 * MAN
+export const orderGoal = (id: number) => species[id].batchSize * (species[id].dream ? 2 : 3)
+export const orderReward = (id: number) => species[id].unitPrice * orderGoal(id) * 2 + 1000 * MAN
 export const delivered = (g: Game) => g.order.id >= 0 && g.order.count >= orderGoal(g.order.id)
 
 // いま育てている種のほかに、未出荷のものや新しく解放されたものを優先。
 export function offers(g: Game) {
-  if (g.shipped < 4 && !g.guide.paid) return []
+  if (harvests(g) < 4 && !g.guide.paid) return []
   const count = unlocked(g),
     round = g.order.completed
   const growing = Array.from(new Set(g.tanks.map((t) => t.species)))
