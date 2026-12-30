@@ -224,6 +224,32 @@ async function run() {
   await tap(o, 'おまかせ建設')
   assert.equal(await o.evaluate(() => JSON.parse(localStorage.getItem('ebi-dc-v1')).racks.length), 6)
   await offline.close()
+  // 保存上限などで拒否の書き込みが失敗しても古い許可を残さない。
+  const limited = await context()
+  const a = await limited.newPage()
+  await a.goto(home)
+  await tap(a, '許可する')
+  const b = await limited.newPage()
+  await b.addInitScript(() => {
+    const setter = Storage.prototype.setItem
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'dcs.analytics.v1') throw new DOMException('full', 'QuotaExceededError')
+      return setter.call(this, key, value)
+    }
+  })
+  await b.goto(privacy)
+  await tap(b, '許可しない')
+  assert.equal(await b.evaluate(() => localStorage.getItem('dcs.analytics.v1')), null)
+  await b.getByText(/保存できません/).waitFor()
+  await a.waitForFunction(() => window['ga-disable-G-TEST123456'] === true)
+  const beforeReload = requests
+  await b.reload()
+  await a.reload()
+  same(requests, beforeReload)
+  same(await events(b), [])
+  await tap(b, '許可する')
+  same(requests, beforeReload)
+  await limited.close()
   same(blocked, [])
   same(errors, [])
   console.log('同意前・拒否・別タブでの撤回、画面遷移、プレイ、完済、入力除外、タグ通信断を確認')

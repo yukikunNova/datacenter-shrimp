@@ -187,7 +187,9 @@ function boot(info) {
     document.documentElement.style.setProperty('--dc-consent-height', height + 'px')
     window.dispatchEvent(new Event('shrimp:resize'))
   }
+  let writeFailure = false
   function apply(value) {
+    if (writeFailure) return
     if (inline) {
       ui.label.textContent =
         'アクセス解析　' + (value === 'yes' ? '許可中' : value === 'no' ? '停止中' : '未選択')
@@ -198,11 +200,50 @@ function boot(info) {
     if (value === 'yes') tracker.activate()
     else tracker.disable()
   }
+  function stopAfterFailure() {
+    if (writeFailure) return
+    writeFailure = true
+    tracker.disable()
+    ui.label.textContent =
+      '設定を保存できません。このページの解析を停止しました。ほかのタブや次回の設定をご確認ください。'
+    if (inline) {
+      for (const b of ui.buttons) b.setAttribute('aria-pressed', 'false')
+    } else {
+      const dismiss = document.createElement('button')
+      dismiss.textContent = '閉じる'
+      dismiss.addEventListener('click', () => {
+        ui.region.hidden = true
+        resize()
+      })
+      ui.buttons[0].parentElement.replaceChildren(dismiss)
+    }
+    resize()
+  }
+  let stopChannel
+  try {
+    stopChannel = new BroadcastChannel(preference)
+    stopChannel.onmessage = (e) => {
+      if (e.data === 'stop') stopAfterFailure()
+    }
+  } catch {}
   for (const b of ui.buttons)
     b.addEventListener('click', () => {
       try {
         localStorage.setItem(preference, b.value)
-      } catch {}
+        if (stored() !== b.value) throw Error('保存未完了')
+      } catch {
+        if (b.value === 'no') {
+          try {
+            localStorage.removeItem(preference)
+            if (stored() === 'yes') stopChannel?.postMessage('stop')
+          } catch {
+            stopChannel?.postMessage('stop')
+          }
+        }
+        stopAfterFailure()
+        return
+      }
+      writeFailure = false
       apply(b.value)
     })
   if (!inline && 'ResizeObserver' in window) new ResizeObserver(resize).observe(ui.region)
