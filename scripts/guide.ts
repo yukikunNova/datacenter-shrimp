@@ -25,7 +25,7 @@ export function masthead(page: string) {
 export const colophon = (
   id: string,
 ) => `<footer class="wrap"><p>エビデータセンター　<span>yukikunNova</span></p>
- <div><a href="privacy.html" ${id === 'privacy' ? 'aria-current="page"' : ''}>プライバシーと広告</a><a href="https://github.com/yukikunNova/datacenter-shrimp" rel="noreferrer">ソースコード</a><a href="https://github.com/yukikunNova/datacenter-shrimp/issues" rel="noreferrer">不具合報告</a></div></footer>`
+ <div><a href="privacy.html#analysis">アクセス解析の設定</a><a href="privacy.html" ${id === 'privacy' ? 'aria-current="page"' : ''}>プライバシーと広告</a><a href="https://github.com/yukikunNova/datacenter-shrimp" rel="noreferrer">ソースコード</a><a href="https://github.com/yukikunNova/datacenter-shrimp/issues" rel="noreferrer">不具合報告</a></div></footer>`
 export function cards() {
   return species
     .map((s) => {

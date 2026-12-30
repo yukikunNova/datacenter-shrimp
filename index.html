@@ -33,7 +33,12 @@
   <body style="margin: 0; background: #060719">
     <canvas
       id="world"
-      style="width: 100vw; height: 100dvh; image-rendering: pixelated; display: block"
+      style="
+        width: 100vw;
+        height: calc(100dvh - var(--dc-consent-height, 0px));
+        image-rendering: pixelated;
+        display: block;
+      "
       aria-label="宇宙のデータセンターと養殖場"
     ></canvas>
     <div id="hud"></div>

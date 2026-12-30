@@ -12,6 +12,13 @@ export const publication = 'https://yukikunnova.github.io/datacenter-shrimp/'
 export function invite(g: Game) {
   return publication + (g.record ? '?record=' + g.record + '&v=2' : '')
 }
+export function xInvite(g: Game) {
+  const url = new URL(invite(g))
+  url.searchParams.set('utm_source', 'x')
+  url.searchParams.set('utm_medium', 'social')
+  url.searchParams.set('utm_campaign', 'shrimp_share')
+  return url.href
+}
 export function challenge(search: string) {
   const value = new URLSearchParams(search).get('record') || ''
   const amount = Number(value) * (new URLSearchParams(search).get('v') === '2' ? 1 : MAN)

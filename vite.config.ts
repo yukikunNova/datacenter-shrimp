@@ -10,6 +10,19 @@ export default defineConfig(({ command, mode }) => ({
   build: { rolldownOptions: { input: ['index.html', ...chapters].map((path) => resolve(path)) } },
   plugins: [
     {
+      // ゲームと独立して読み込み、タグが遮断されても他のモジュールには影響させない。
+      name: 'visit-consent',
+      transformIndexHtml: {
+        order: 'post',
+        handler(html, ctx) {
+          const page = ctx.filename.slice(process.cwd().length + 1).replaceAll('\\', '/')
+          if (!['index.html', ...chapters].includes(page)) return html
+          const src = page === 'index.html' ? './visit.js' : '../visit.js'
+          return html.replace('</head>', '<script type="module" src="' + src + '"></script>\n</head>')
+        },
+      },
+    },
+    {
       name: 'shrimp-guide',
       transformIndexHtml: {
         order: 'pre',

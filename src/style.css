@@ -1201,3 +1201,8 @@ img {
     top: calc(var(--top) + 145px);
   }
 }
+
+/* 選択を後回しにしても、ゲームの操作欄が解析の案内に隠れないようにする。 */
+#hud {
+  bottom: var(--dc-consent-height, 0px);
+}

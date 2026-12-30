@@ -751,3 +751,13 @@ footer [aria-current] {
     display: none;
   }
 }
+
+html {
+  padding-bottom: var(--dc-consent-height, 0px);
+}
+#analysis {
+  scroll-margin-top: 20px;
+}
+#analysis-choice {
+  margin: 20px 0;
+}

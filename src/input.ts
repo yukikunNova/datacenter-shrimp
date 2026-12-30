@@ -79,6 +79,7 @@ export function controls(world: World, onSelect: (t: Target) => void, act: (key:
     { passive: false },
   )
   document.addEventListener('keydown', (e) => {
+    if (document.activeElement?.id === 'dc-choice') return
     if (e.ctrlKey || e.altKey || e.metaKey || e.isComposing || document.querySelector('dialog[open]')) return
     if (e.key === ' ' && document.activeElement?.tagName === 'BUTTON') return
     const map: Record<string, string> = {

@@ -125,7 +125,7 @@ test('直接協賛の画像はサイト内の静止画のみ。広告主とリ�
   ])
     assert.ok(!validSponsor(sample))
 })
-test('サイト直下用に手元で作れる案内ページは、確認タグと各記事のリンクだけを持つ', () => {
+test('案内ページは所有確認用メタタグを維持し、広告配信タグを含めない', () => {
   assert.ok(existsSync('adsense/index.html'))
   const html = readFileSync('adsense/index.html', 'utf8')
   const meta = readFileSync('adsense/verification.html', 'utf8').trim()
@@ -134,5 +134,8 @@ test('サイト直下用に手元で作れる案内ページは、確認タグ�
   for (const path of ['', 'guide/', 'guide/contracts.html', 'guide/privacy.html', 'guide/atlas.html']) {
     assert.ok(html.includes('href="https://yukikunnova.github.io/datacenter-shrimp/' + path + '"'))
   }
-  assert.doesNotMatch(html, /<script|http-equiv="refresh"|adsbygoogle/i)
+  assert.doesNotMatch(html, /http-equiv="refresh"|adsbygoogle|googlesyndication/i)
+  assert.deepEqual(html.match(/<script[^>]*>/gi), [
+    '<script type="module" src="/datacenter-shrimp/visit.js">',
+  ])
 })

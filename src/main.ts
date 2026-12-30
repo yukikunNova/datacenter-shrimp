@@ -4,7 +4,7 @@ import { loadScores, validName } from './records.ts'
 import { proofOf } from './race.ts'
 import { board, makeRaceLink, scores, storeFinish, trial } from './ranking.ts'
 import { addScore, readRace } from './records.ts'
-import { command } from './race.ts'
+import { command as applyCommand } from './race.ts'
 import { GameAudio, isQuiet, type Channel } from './audio.ts'
 import './harvest.css'
 import { orderReward, delivered } from './orders.ts'
@@ -68,6 +68,39 @@ let now = 0,
   dirty = true
 let alerts = 0,
   profitTimer = 0
+// 解析の設定や送信先は独立したモジュールに隔離。生の操作情報は渡さない。
+type Goal =
+  | 'game_start'
+  | 'tutorial_begin'
+  | 'tutorial_complete'
+  | 'tutorial_skip'
+  | 'care_automated'
+  | 'day_two'
+  | 'first_shipment'
+  | 'ranking_open'
+  | 'x_share_click'
+  | 'loan_repaid'
+function goal(name: Goal, seconds?: number | null) {
+  window.dispatchEvent(new CustomEvent('shrimp:goal', { detail: { name, seconds } }))
+}
+function command(game: Game, key: string) {
+  const first = game.actions?.length === 0
+  const guided = game.guide.show
+  const automated = game.lab.feed > 0 && game.lab.clean > 0
+  if (!applyCommand(game, key)) return false
+  if (first) {
+    goal('game_start')
+    if (guided) goal('tutorial_begin')
+  }
+  if (key.startsWith('settle:')) goal('tutorial_complete')
+  if (!automated && game.lab.feed && game.lab.clean) goal('care_automated')
+  if (key.startsWith('plan:') && dayNumber(game) === 2) goal('day_two')
+  return true
+}
+window.addEventListener('shrimp:resize', () => {
+  world.resize()
+  world.draw(now, sub)
+})
 const stack: string[] = []
 const scrolls: number[] = []
 function soundStatus() {
@@ -81,13 +114,17 @@ const beep = audio.beep.bind(audio)
 document.addEventListener(
   'pointerup',
   (e) => {
-    if (conflict || (e.target as Element).closest('[data-action="audio"],[data-action^="channel:"]')) return
+    if (
+      conflict ||
+      (e.target as Element).closest('#dc-choice,[data-action="audio"],[data-action^="channel:"]')
+    )
+      return
     audio.sync(true)
   },
   { capture: true },
 )
 document.addEventListener('keydown', (e) => {
-  if (!conflict && !e.repeat) audio.sync(true)
+  if (!conflict && !e.repeat && (e.target as Element).id !== 'dc-choice') audio.sync(true)
 })
 function handleConflict() {
   if (conflict) return
@@ -141,6 +178,7 @@ function reward(amount: number, count: number, rare = false) {
   beep('cash')
 }
 function show(key: string, mode: 'new' | 'replace' | 'back' = 'new') {
+  if (key === 'ranking' && mode === 'new') goal('ranking_open')
   const wasOpen = dialog.open
   const y = wasOpen ? $('body').scrollTop : 0
   if (mode === 'new') {
@@ -452,6 +490,7 @@ function act(key: string) {
       world.mode = a as Kind
       break
     case 'skipGuide':
+      if (g.guide.show) goal('tutorial_skip')
       g.guide.show = false
       world.express = false
       world.mode = undefined
@@ -762,6 +801,7 @@ function act(key: string) {
       world.mode = undefined
       show(key)
   }
+  if (hadDebt && !g.debt) goal('loan_repaid', g.clearedAt)
   if (hadDebt && !g.debt && storeFinish(g)) {
     close()
     show('finish')
@@ -775,6 +815,7 @@ function act(key: string) {
   persist()
 }
 $('hud').addEventListener('click', (e) => {
+  if ((e.target as HTMLElement).closest('a[data-share-x]')) goal('x_share_click')
   const button = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-action]')
   if (button && !button.disabled) act(button.dataset.action!)
 })
@@ -818,8 +859,10 @@ function frame(at: number) {
         persist()
         if (g.guide.show) celebrate(false)
       }
+      if (!shipped && g.shipped) goal('first_shipment')
       if (g.sales > sales) reward(harvestIncome(g, { sales, cost }), g.shipped - shipped, g.gold > gold)
       if (g.debt === 0 && debt > 0) {
+        goal('loan_repaid', g.clearedAt)
         celebrate()
         if (storeFinish(g)) {
           show('finish')

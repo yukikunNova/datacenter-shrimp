@@ -25,6 +25,7 @@
     "guide-art": "node scripts/guide-art.mjs",
     "guide": "node tests/guide.mjs",
     "banners": "node tests/banners.mjs",
+    "analytics": "npm run build && node tests/analytics.mjs",
     "article-ads": "node tests/article-ads.mjs"
   },
   "devDependencies": {

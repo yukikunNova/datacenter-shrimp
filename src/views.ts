@@ -50,7 +50,7 @@ import {
 } from './game.ts'
 import { action, number, yen } from './hud.ts'
 import { icon, animal } from './icons.ts'
-import { invite, rival, postText } from './share.ts'
+import { xInvite, rival, postText } from './share.ts'
 
 type Panel = { title: string; body: string; logo: string; wide?: boolean }
 const btn = (key: string, label: string, cls = '') => action(key, label, label, 'btn ' + cls)
@@ -747,7 +747,7 @@ export function view(g: Game, key: string): Panel {
         wide: true,
         body: `
  <div id="photo"></div><p class="copy">${postText(g)}</p>
- <div class="actions">${btn('download', '画像を保存')}<a class="btn primary" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(postText(g))}&url=${encodeURIComponent(invite(g))}" target="_blank" rel="noopener noreferrer">𝕏 に投稿</a></div>
+ <div class="actions">${btn('download', '画像を保存')}<a data-share-x class="btn primary" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(postText(g))}&url=${encodeURIComponent(xInvite(g))}" target="_blank" rel="noopener noreferrer">𝕏 に投稿</a></div>
  <div class="actions">${btn('copy', '投稿文とURLをコピー')}${btn('copyImage', '画像をコピー')}</div>
  <div id="nativeShare"></div>
  ${g.record ? '<small>リンクを開くと、あなたの最高日商 ' + yen(g.record) + ' に挑戦できます。</small>' : ''}
@@ -784,6 +784,7 @@ export function view(g: Game, key: string): Panel {
   <nav class="manual-links" aria-label="ゲームの情報">
    <a href="./guide/?from=game" target="_blank" rel="noopener noreferrer">宇宙養殖ガイド ↗</a>
    <a href="./guide/privacy.html?from=game" target="_blank" rel="noopener noreferrer">プライバシーと広告 ↗</a>
+   <a href="./guide/privacy.html?from=game#analysis" target="_blank" rel="noopener noreferrer">アクセス解析の設定 ↗</a>
   </nav>
   <small>エビデータセンター　v1.2　温度や成長時間はゲーム内の設定です。</small>`,
       }
