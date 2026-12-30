@@ -65,6 +65,10 @@
 
 オリジナルBGM [Orbital Tide](public/orbital-tide.mp3) は最初のタップかクリックから再生。右上のスピーカーで全体の消音、設定でBGM・効果音を別々に切り替えて音量を調整できます。曲はSoundで生成後、100秒で繰り返せるよう編集しました。
 
+## アクセス解析
+
+紹介トップ・ゲーム・攻略ガイドは、許可したブラウザでのみ Google アナリティクス 4 を利用します。[アクセス解析の設定](https://yukikunnova.github.io/datacenter-shrimp/guide/privacy.html#analysis) でいつでも変更できます。[イベントと集計方法](docs/analytics.md) に、流入元、チュートリアル、初出荷、完済タイムの見方をまとめました。
+
 ## ガイドと広告
 
 2日目以降の決算の末尾から、経営に役立つ記事を別タブで開けます。設定からは [全100種の図鑑](https://yukikunnova.github.io/datacenter-shrimp/guide/atlas.html) を含むガイドと、[プライバシーと広告](https://yukikunnova.github.io/datacenter-shrimp/guide/privacy.html) を確認できます。
@@ -100,6 +104,7 @@ npm run sizes
 npm run guide
 npm run banners
 npm run article-ads
+npm run analytics
 ```
 
 [初回の試遊と改善](docs/ux/opening/report.md) をまとめました。実行記録は [検証メモ](docs/qa.md) を参照。フォントは [DotGothic16](public/fonts/DotGothic16-LICENSE.txt) と [Space Mono](public/fonts/SpaceMono-LICENSE.txt) をローカル配信しています。ゲーム内の絵は `src/` の原画と描画処理から生成します。`npm run promo` でリンクプレビュー画像とアイコンを再生成できます。
